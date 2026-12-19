@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>丸義咖啡 WANTIT COFFEE｜商品成本分析系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#F7F4EF',
+            surface: '#FFFFFF',
+            borderWarm: '#E6DDD3',
+            coffee: {
+              DEFAULT: '#4A3428',
+              dark: '#35241B',
+              light: '#6B4E3D',
+              soft: '#F0EAE2'
+            },
+            gold: {
+              DEFAULT: '#B6895B',
+              soft: '#F6EFE6'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #F7F4EF;
+      color: #2E241E;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E6DDD3;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(74, 52, 40, 0.04);
+    }
+    .tab-btn.active {
+      background-color: #4A3428;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(74, 52, 40, 0.2);
+    }
+    .pill-btn.active {
+      background-color: #4A3428;
+      color: #FFFFFF;
+      border-color: #4A3428;
+    }
+    input[type="range"] {
+      accent-color: #4A3428;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #D4C8BC; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Auth Gate Overlay -->
+  <div id="authGate" class="fixed inset-0 z-50 bg-[#F7F4EF] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card w-full max-w-md p-7">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-coffee text-white flex items-center justify-center mx-auto mb-3 text-lg font-bold tracking-wider">丸</div>
+        <h1 class="text-xl font-bold text-coffee">丸義咖啡｜商品成本分析系統</h1>
+        <p class="text-xs text-stone-500 mt-1">雲端專案：<span class="font-mono font-semibold text-coffee-light">wantitproduct</span></p>
+      </div>
+
+      <div class="flex rounded-xl bg-coffee-soft p-1 mb-5 text-sm font-medium">
+        <button id="authTabLogin" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg bg-white text-coffee shadow-sm transition">登入</button>
+        <button id="authTabRegister" type="button" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-stone-600 transition">註冊新帳號</button>
+      </div>
+
+      <form id="authForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">電子郵件 Email</label>
+          <input id="authEmail" type="email" required placeholder="name@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-borderWarm focus:outline-none focus:ring-2 focus:ring-coffee/30 text-sm bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">密碼（至少 6 碼）</label>
+          <div class="relative">
+            <input id="authPassword" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-borderWarm focus:outline-none focus:ring-2 focus:ring-coffee/30 text-sm bg-white" />
+            <button type="button" onclick="togglePasswordVisibility()" id="togglePwdBtn"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-500 hover:text-coffee px-2 py-1 rounded">
+              顯示
+            </button>
+          </div>
+        </div>
+
+        <div id="authError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3 leading-relaxed"></div>
+        <div id="authMessage" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3 leading-relaxed"></div>
+
+        <button id="authSubmitBtn" type="submit"
+          class="w-full py-2.5 rounded-xl bg-coffee hover:bg-coffee-dark text-white font-semibold text-sm transition shadow-sm">
+          登入系統
+        </button>
+      </form>
+
+      <div class="mt-4 flex items-center justify-between text-xs text-stone-500">
+        <button type="button" onclick="handleResetPassword()" class="hover:text-coffee underline">忘記密碼？</button>
+        <button type="button" onclick="enterOfflineMode()" class="hover:text-coffee underline">以本機離線模式預覽（不同步雲端）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+    <!-- Top POS-style Header -->
+    <header class="bg-white border-b border-borderWarm sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-coffee text-white flex items-center justify-center font-bold text-sm">丸</div>
+          <div>
+            <div class="font-bold text-coffee text-base leading-tight">丸義咖啡｜商品成本分析系統</div>
+            <div class="flex items-center gap-2 text-xs text-stone-500 mt-0.5">
+              <span id="userEmailBadge" class="truncate max-w-[180px]">未登入</span>
+              <span>•</span>
+              <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-coffee-soft text-coffee font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 初始化中
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openCloudModal()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">雲端設定 / 規則</button>
+          <button onclick="syncNow()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">立即同步</button>
+          <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">匯出 JSON</button>
+          <label class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition cursor-pointer">
+            匯入 JSON
+            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button onclick="resetSampleData()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-stone-600 hover:bg-stone-100 transition">重設範例</button>
+          <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-lg bg-coffee-soft hover:bg-borderWarm text-xs font-semibold text-coffee transition">登出</button>
+        </div>
+      </div>
+
+      <!-- Navigation Pills -->
+      <div class="max-w-7xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">總覽儀表板</button>
+        <button data-tab="ingredients" onclick="switchTab('ingredients')" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">食材成本管理</button>
+        <button data-tab="recipes" onclick="switchTab('recipes')" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">商品配方設定</button>
+        <button data-tab="pricing" onclick="switchTab('pricing')" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">定價與損益分析</button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+      <!-- Tab: Dashboard -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="kpiCards"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-5">
+            <h3 class="text-sm font-bold text-coffee mb-3">成本率 vs 毛利率 (%)</h3>
+            <div class="h-64"><canvas id="rateChart"></canvas></div>
+          </div>
+          <div class="card p-5">
+            <h3 class="text-sm font-bold text-coffee mb-3">售價與總成本比較 (NT$)</h3>
+            <div class="h-64"><canvas id="priceCostChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-coffee">商品成本率健康度總表</h3>
+            <div class="flex gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">健康 &le; 30%</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">留意 30–38%</span>
+              <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">偏高 &gt; 38%</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-borderWarm text-xs text-stone-500">
+                  <th class="py-2.5 pr-3">商品名稱</th>
+                  <th class="py-2.5 px-3">分類</th>
+                  <th class="py-2.5 px-3 text-right">售價</th>
+                  <th class="py-2.5 px-3 text-right">總成本</th>
+                  <th class="py-2.5 px-3 text-right">毛利</th>
+                  <th class="py-2.5 px-3 text-right">成本率</th>
+                  <th class="py-2.5 pl-3 text-center">狀態</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTableBody" class="divide-y divide-borderWarm/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Ingredients -->
+      <section id="tab-ingredients" class="hidden space-y-4">
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 class="text-base font-bold text-coffee">新增 / 編輯食材</h2>
+            <button onclick="resetIngredientForm()" class="text-xs text-stone-500 hover:text-coffee underline">清空表單</button>
+          </div>
+          <form id="ingredientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <input type="hidden" id="ingId" />
+            <div class="lg:col-span-2">
+              <label class="block text-xs text-stone-500 mb-1">食材名稱</label>
+              <input id="ingName" required placeholder="例如：衣索比亞熟豆、鮮乳" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">分類</label>
+              <select id="ingCategory" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white">
+                <option value="咖啡豆">咖啡豆</option>
+                <option value="乳品">乳品</option>
+                <option value="茶葉/粉類">茶葉/粉類</option>
+                <option value="糖漿/配料">糖漿/配料</option>
+                <option value="烘焙/食材">烘焙/食材</option>
+                <option value="包材/耗材">包材/耗材</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">進貨總價 (NT$)</label>
+              <input id="ingPackPrice" type="number" step="0.01" min="0" required placeholder="600" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">規格量</label>
+                <input id="ingPackQty" type="number" step="0.01" min="0.01" required placeholder="454" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">單位</label>
+                <input id="ingUnit" required placeholder="g" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="py-2 px-4 rounded-xl bg-coffee hover:bg-coffee-dark text-white text-sm font-semibold transition">儲存食材</button>
+          </form>
+        </div>
+
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="ingCategoryPills" class="flex flex-wrap gap-2"></div>
+            <input id="ingSearch" oninput="renderIngredients()" placeholder="搜尋食材名稱..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-sm w-full sm:w-60" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-borderWarm text-xs text-stone-500">
+                  <th class="py-2 pr-3">名稱</th>
+                  <th class="py-2 px-3">分類</th>
+                  <th class="py-2 px-3 text-right">進貨價</th>
+                  <th class="py-2 px-3 text-right">包裝規格</th>
+                  <th class="py-2 px-3 text-right">單位成本</th>
+                  <th class="py-2 pl-3 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ingredientsTableBody" class="divide-y divide-borderWarm/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Recipes -->
+      <section id="tab-recipes" class="hidden space-y-4">
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-coffee">新增 / 編輯商品配方</h2>
+            <button onclick="resetRecipeForm()" class="text-xs text-stone-500 hover:text-coffee underline">建立新商品</button>
+          </div>
+          <form id="recipeForm" class="space-y-4">
+            <input type="hidden" id="recId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">商品名稱</label>
+                <input id="recName" required placeholder="例如：拿鐵咖啡（冰）" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">商品分類</label>
+                <input id="recCategory" required placeholder="例如：飲品、咖啡豆、禮盒" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">目前售價 (NT$)</label>
+                <input id="recPrice" type="number" step="1" min="0" required oninput="updateRecipePreview()" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">額外包材 / 人工雜費 (NT$)</label>
+                <input id="recOverhead" type="number" step="0.1" min="0" value="0" oninput="updateRecipePreview()" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-stone-600">配方食材明細</label>
+                <button type="button" onclick="addRecipeItemRow()" class="px-3 py-1 rounded-lg bg-coffee-soft hover:bg-borderWarm text-xs font-semibold text-coffee">+ 新增食材列</button>
+              </div>
+              <div id="recipeItemsContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-borderWarm">
+              <div id="recipeLiveSummary" class="flex flex-wrap gap-4 text-sm"></div>
+              <button type="submit" class="py-2.5 px-6 rounded-xl bg-coffee hover:bg-coffee-dark text-white text-sm font-semibold transition">儲存商品配方</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="recipesCardList"></div>
+      </section>
+
+      <!-- Tab: Pricing -->
+      <section id="tab-pricing" class="hidden space-y-6">
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-bold text-coffee">互動式定價與損益平衡試算</h2>
+            <select id="pricingProductSelect" onchange="selectPricingProduct()" class="px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white min-w-[200px]"></select>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-stone-600">模擬目標成本率</span>
+                  <span id="simTargetRateVal" class="font-bold text-coffee">30%</span>
+                </div>
+                <input id="simTargetRate" type="range" min="15" max="60" value="30" oninput="renderPricingSim()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-stone-600">模擬售價 (NT$)</span>
+                  <span id="simPriceVal" class="font-bold text-coffee">$100</span>
+                </div>
+                <input id="simPrice" type="range" min="20" max="2000" step="5" value="100" oninput="renderPricingSim()" class="w-full" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-600 mb-1">每月固定營運費用分攤 (NT$)</label>
+                <input id="simFixedCost" type="number" min="0" value="30000" oninput="renderPricingSim()" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+              </div>
+            </div>
+            <div id="pricingSimOutput" class="grid grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-coffee mb-3">全商品建議售價矩陣（依目標成本率反推）</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-borderWarm text-xs text-stone-500">
+                  <th class="py-2 pr-3">商品名稱</th>
+                  <th class="py-2 px-3 text-right">總成本</th>
+                  <th class="py-2 px-3 text-right">目前售價</th>
+                  <th class="py-2 px-3 text-right">25% 建議價</th>
+                  <th class="py-2 px-3 text-right">30% 建議價</th>
+                  <th class="py-2 px-3 text-right">35% 建議價</th>
+                  <th class="py-2 pl-3 text-right">40% 建議價</th>
+                </tr>
+              </thead>
+              <tbody id="pricingMatrixBody" class="divide-y divide-borderWarm/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cloud Modal -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="card w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-coffee">雲端連線設定與 Firestore 規則</h3>
+        <button onclick="closeCloudModal()" class="text-stone-400 hover:text-coffee text-lg font-bold">&times;</button>
+      </div>
+      <div class="text-xs space-y-2 text-stone-600">
+        <p>目前專案：<span class="font-mono font-semibold text-coffee">wantitproduct</span></p>
+        <p>資料路徑：<span id="cloudPathDisplay" class="font-mono bg-coffee-soft px-1.5 py-0.5 rounded">users/{uid}/workspaces/default</span></p>
+        <div class="flex items-center gap-2 pt-1">
+          <label class="font-semibold">工作區 ID：</label>
+          <input id="workspaceIdInput" value="default" class="px-2.5 py-1 rounded-lg border border-borderWarm font-mono text-xs" />
+          <button onclick="saveWorkspaceId()" class="px-3 py-1 rounded-lg bg-coffee text-white text-xs font-semibold">套用</button>
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold text-stone-600">建議的 Firestore 安全規則</span>
+          <button onclick="copyRules()" class="text-xs text-coffee underline">一鍵複製</button>
+        </div>
+        <pre id="rulesCode" class="bg-stone-900 text-stone-100 text-xs p-3 rounded-xl overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCEUIdTk8XKPiArMvXEyW5xxa5CDxGF9iQ",
+      authDomain: "wantitproduct.firebaseapp.com",
+      projectId: "wantitproduct",
+      storageBucket: "wantitproduct.firebasestorage.app",
+      messagingSenderId: "444987335425",
+      appId: "1:444987335425:web:4da57e6ee5d9ac2581f100"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const STORAGE_KEY = 'wantit_cost_analysis_v2';
+    const WS_KEY = 'wantit_cost_workspace_id';
+
+    const SAMPLE_DATA = {
+      ingredients: [
+        { id: 'ing_1', name: '義式配方熟豆', category: '咖啡豆', packPrice: 600, packQty: 454, unit: 'g' },
+        { id: 'ing_2', name: '鮮乳', category: '乳品', packPrice: 95, packQty: 936, unit: 'ml' },
+        { id: 'ing_3', name: '燕麥奶', category: '乳品', packPrice: 130, packQty: 1000, unit: 'ml' },
+        { id: 'ing_4', name: '阿薩姆紅茶', category: '茶葉/粉類', packPrice: 280, packQty: 600, unit: 'g' },
+        { id: 'ing_5', name: '黑糖珍珠', category: '糖漿/配料', packPrice: 120, packQty: 1000, unit: 'g' },
+        { id: 'ing_6', name: '外帶冷飲杯組(含蓋/吸管)', category: '包材/耗材', packPrice: 220, packQty: 50, unit: '組' }
+      ],
+      recipes: [
+        {
+          id: 'rec_1', name: '拿鐵咖啡（冰）', category: '飲品', price: 110, overhead: 3,
+          items: [
+            { ingId: 'ing_1', qty: 18 },
+            { ingId: 'ing_2', qty: 200 },
+            { ingId: 'ing_6', qty: 1 }
+          ]
+        },
+        {
+          id: 'rec_2', name: '燕麥奶拿鐵', category: '飲品', price: 130, overhead: 3,
+          items: [
+            { ingId: 'ing_1', qty: 18 },
+            { ingId: 'ing_3', qty: 200 },
+            { ingId: 'ing_6', qty: 1 }
+          ]
+        },
+        {
+          id: 'rec_3', name: '黑糖珍珠鮮奶', category: '飲品', price: 75, overhead: 2,
+          items: [
+            { ingId: 'ing_2', qty: 180 },
+            { ingId: 'ing_5', qty: 60 },
+            { ingId: 'ing_6', qty: 1 }
+          ]
+        }
+      ]
+    };
+
+    let state = {
+      user: null,
+      offlineMode: false,
+      workspaceId: localStorage.getItem(WS_KEY) || 'default',
+      data: JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || structuredClone(SAMPLE_DATA),
+      ingFilter: '全部',
+      authMode: 'login'
+    };
+
+    let rateChartInstance = null;
+    let priceCostChartInstance = null;
+
+    const mapAuthError = (code) => {
+      switch (code) {
+        case 'auth/invalid-email': return 'Email 格式不正確。';
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential': return '帳號或密碼錯誤，請重新確認。';
+        case 'auth/email-already-in-use': return '此 Email 已經註冊過，請直接登入。';
+        case 'auth/weak-password': return '密碼強度不足，請至少輸入 6 個字元。';
+        case 'auth/operation-not-allowed': return 'Firebase 尚未啟用 Email/密碼登入。請至 Firebase Console → Authentication → Sign-in method 啟用「電子郵件/密碼」。';
+        case 'auth/too-many-requests': return '嘗試次數過多，請稍後再試。';
+        default: return `驗證失敗 (${code})`;
+      }
+    };
+
+    function setSyncStatus(label, color = 'amber') {
+      const badge = document.getElementById('syncStatusBadge');
+      const dotClass = color === 'green' ? 'bg-emerald-500' : color === 'red' ? 'bg-red-500' : 'bg-amber-500';
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span> ${label}`;
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    }
+
+    async function saveCloud() {
+      saveLocal();
+      if (!state.user || state.offlineMode) return;
+      setSyncStatus('同步中...', 'amber');
+      try {
+        const ref = doc(db, 'users', state.user.uid, 'workspaces', state.workspaceId);
+        await setDoc(ref, { ...state.data, updatedAt: new Date().toISOString() }, { merge: true });
+        setSyncStatus('已連線雲端 (wantitproduct)', 'green');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('同步失敗（請檢查規則）', 'red');
+      }
+    }
+
+    async function loadCloud() {
+      if (!state.user || state.offlineMode) return;
+      setSyncStatus('同步中...', 'amber');
+      try {
+        const ref = doc(db, 'users', state.user.uid, 'workspaces', state.workspaceId);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const d = snap.data();
+          if (Array.isArray(d.ingredients) && Array.isArray(d.recipes)) {
+            state.data = { ingredients: d.ingredients, recipes: d.recipes };
+            saveLocal();
+          }
+        } else {
+          await setDoc(ref, { ...state.data, updatedAt: new Date().toISOString() });
+        }
+        setSyncStatus('已連線雲端 (wantitproduct)', 'green');
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('權限不足或離線（已用本機快取）', 'red');
+      }
+    }
+
+    window.syncNow = () => {
+      if (state.user && !state.offlineMode) loadCloud();
+      else setSyncStatus('離線模式（僅本機）', 'amber');
+    };
+
+    window.switchAuthTab = (mode) => {
+      state.authMode = mode;
+      document.getElementById('authTabLogin').className = mode === 'login'
+        ? 'flex-1 py-2 rounded-lg bg-white text-coffee shadow-sm transition'
+        : 'flex-1 py-2 rounded-lg text-stone-600 transition';
+      document.getElementById('authTabRegister').className = mode === 'register'
+        ? 'flex-1 py-2 rounded-lg bg-white text-coffee shadow-sm transition'
+        : 'flex-1 py-2 rounded-lg text-stone-600 transition';
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? '登入系統' : '建立帳號並登入';
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authMessage').classList.add('hidden');
+    };
+
+    window.togglePasswordVisibility = () => {
+      const inp = document.getElementById('authPassword');
+      const btn = document.getElementById('togglePwdBtn');
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '隱藏'; }
+      else { inp.type = 'password'; btn.textContent = '顯示'; }
+    };
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const pwd = document.getElementById('authPassword').value;
+      const errEl = document.getElementById('authError');
+      const msgEl = document.getElementById('authMessage');
+      errEl.classList.add('hidden');
+      msgEl.classList.add('hidden');
+      try {
+        if (state.authMode === 'login') {
+          await signInWithEmailAndPassword(auth, email, pwd);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, pwd);
+        }
+      } catch (err) {
+        errEl.textContent = mapAuthError(err.code);
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    window.handleResetPassword = async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      const errEl = document.getElementById('authError');
+      const msgEl = document.getElementById('authMessage');
+      errEl.classList.add('hidden');
+      msgEl.classList.add('hidden');
+      if (!email) {
+        errEl.textContent = '請先在上方輸入您的 Email，再點選「忘記密碼」。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        msgEl.textContent = '重設密碼信件已寄出，請至信箱查收。';
+        msgEl.classList.remove('hidden');
+      } catch (err) {
+        errEl.textContent = mapAuthError(err.code);
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.enterOfflineMode = () => {
+      state.offlineMode = true;
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('userEmailBadge').textContent = '本機離線模式';
+      setSyncStatus('離線模式', 'amber');
+      renderAll();
+    };
+
+    window.handleSignOut = async () => {
+      state.offlineMode = false;
+      try { await signOut(auth); } catch (_) {}
+      state.user = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('hidden');
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        state.user = user;
+        state.offlineMode = false;
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        document.getElementById('userEmailBadge').textContent = user.email || '已登入';
+        document.getElementById('cloudPathDisplay').textContent = `users/${user.uid}/workspaces/${state.workspaceId}`;
+        loadCloud();
+      } else if (!state.offlineMode) {
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('authGate').classList.remove('hidden');
+      }
+    });
+
+    // Calculations
+    function getUnitCost(ing) {
+      return ing.packQty > 0 ? ing.packPrice / ing.packQty : 0;
+    }
+
+    function calcRecipe(rec) {
+      let ingCost = 0;
+      (rec.items || []).forEach(it => {
+        const ing = state.data.ingredients.find(i => i.id === it.ingId);
+        if (ing) ingCost += getUnitCost(ing) * (Number(it.qty) || 0);
+      });
+      const totalCost = ingCost + (Number(rec.overhead) || 0);
+      const price = Number(rec.price) || 0;
+      const profit = price - totalCost;
+      const costRate = price > 0 ? (totalCost / price) * 100 : 0;
+      const marginRate = price > 0 ? (profit / price) * 100 : 0;
+      return { ingCost, totalCost, profit, costRate, marginRate };
+    }
+
+    function fmt(n) { return Number(n || 0).toFixed(1).replace(/\.0$/, ''); }
+
+    // Tabs
+    window.switchTab = (tab) => {
+      ['dashboard', 'ingredients', 'recipes', 'pricing'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'pricing') renderPricing();
+    };
+
+    // Dashboard
+    function renderDashboard() {
+      const recipes = state.data.recipes;
+      const calcs = recipes.map(r => ({ r, ...calcRecipe(r) }));
+      const avgCostRate = calcs.length ? calcs.reduce((s, c) => s + c.costRate, 0) / calcs.length : 0;
+      const highRisk = calcs.filter(c => c.costRate > 38).length;
+
+      document.getElementById('kpiCards').innerHTML = `
+        <div class="card p-4"><div class="text-xs text-stone-500">登錄食材數</div><div class="text-2xl font-bold text-coffee mt-1">${state.data.ingredients.length}</div></div>
+        <div class="card p-4"><div class="text-xs text-stone-500">商品配方數</div><div class="text-2xl font-bold text-coffee mt-1">${recipes.length}</div></div>
+        <div class="card p-4"><div class="text-xs text-stone-500">平均成本率</div><div class="text-2xl font-bold text-coffee mt-1">${avgCostRate.toFixed(1)}%</div></div>
+        <div class="card p-4"><div class="text-xs text-stone-500">偏高警示 (&gt;38%)</div><div class="text-2xl font-bold ${highRisk ? 'text-red-600' : 'text-emerald-600'} mt-1">${highRisk}</div></div>
+      `;
+
+      document.getElementById('dashboardTableBody').innerHTML = calcs.map(({ r, totalCost, profit, costRate }) => {
+        const badge = costRate <= 30
+          ? '<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 border border-emerald-200">健康</span>'
+          : costRate <= 38
+          ? '<span class="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700 border border-amber-200">留意</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-xs bg-red-50 text-red-700 border border-red-200">偏高</span>';
+        return `
+          <tr>
+            <td class="py-2.5 pr-3 font-medium text-coffee">${r.name}</td>
+            <td class="py-2.5 px-3 text-stone-500">${r.category}</td>
+            <td class="py-2.5 px-3 text-right">$${fmt(r.price)}</td>
+            <td class="py-2.5 px-3 text-right">$${totalCost.toFixed(1)}</td>
+            <td class="py-2.5 px-3 text-right text-emerald-700 font-medium">$${profit.toFixed(1)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">${costRate.toFixed(1)}%</td>
+            <td class="py-2.5 pl-3 text-center">${badge}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="7" class="py-6 text-center text-stone-400">尚未建立商品配方</td></tr>';
+
+      const labels = calcs.map(c => c.r.name);
+      if (rateChartInstance) rateChartInstance.destroy();
+      rateChartInstance = new Chart(document.getElementById('rateChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '成本率 %', data: calcs.map(c => +c.costRate.toFixed(1)), backgroundColor: '#B6895B', borderRadius: 6 },
+            { label: '毛利率 %', data: calcs.map(c => +c.marginRate.toFixed(1)), backgroundColor: '#4A3428', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      if (priceCostChartInstance) priceCostChartInstance.destroy();
+      priceCostChartInstance = new Chart(document.getElementById('priceCostChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '售價 (NT$)', data: calcs.map(c => +c.r.price), backgroundColor: '#4A3428', borderRadius: 6 },
+            { label: '總成本 (NT$)', data: calcs.map(c => +c.totalCost.toFixed(1)), backgroundColor: '#D4B499', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    // Ingredients
+    window.renderIngredients = () => {
+      const cats = ['全部', ...new Set(state.data.ingredients.map(i => i.category))];
+      document.getElementById('ingCategoryPills').innerHTML = cats.map(c =>
+        `<button onclick="stateSetIngFilter('${c}')" class="pill-btn ${state.ingFilter === c ? 'active' : ''} px-3 py-1 rounded-full border border-borderWarm text-xs font-medium transition">${c}</button>`
+      ).join('');
+      const q = (document.getElementById('ingSearch').value || '').toLowerCase();
+      const rows = state.data.ingredients.filter(i =>
+        (state.ingFilter === '全部' || i.category === state.ingFilter) &&
+        i.name.toLowerCase().includes(q)
+      );
+      document.getElementById('ingredientsTableBody').innerHTML = rows.map(i => `
+        <tr>
+          <td class="py-2.5 pr-3 font-medium text-coffee">${i.name}</td>
+          <td class="py-2.5 px-3 text-stone-500">${i.category}</td>
+          <td class="py-2.5 px-3 text-right">$${fmt(i.packPrice)}</td>
+          <td class="py-2.5 px-3 text-right">${fmt(i.packQty)} ${i.unit}</td>
+          <td class="py-2.5 px-3 text-right font-mono">$${getUnitCost(i).toFixed(3)} / ${i.unit}</td>
+          <td class="py-2.5 pl-3 text-right space-x-2">
+            <button onclick="editIngredient('${i.id}')" class="text-xs text-coffee hover:underline">編輯</button>
+            <button onclick="deleteIngredient('${i.id}')" class="text-xs text-red-600 hover:underline">刪除</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="6" class="py-6 text-center text-stone-400">沒有符合的食材</td></tr>';
+    };
+
+    window.stateSetIngFilter = (c) => { state.ingFilter = c; renderIngredients(); };
+
+    window.editIngredient = (id) => {
+      const i = state.data.ingredients.find(x => x.id === id);
+      if (!i) return;
+      document.getElementById('ingId').value = i.id;
+      document.getElementById('ingName').value = i.name;
+      document.getElementById('ingCategory').value = i.category;
+      document.getElementById('ingPackPrice').value = i.packPrice;
+      document.getElementById('ingPackQty').value = i.packQty;
+      document.getElementById('ingUnit').value = i.unit;
+    };
+
+    window.deleteIngredient = (id) => {
+      if (!confirm('確定刪除此食材？')) return;
+      state.data.ingredients = state.data.ingredients.filter(x => x.id !== id);
+      saveCloud();
+      renderAll();
+    };
+
+    window.resetIngredientForm = () => {
+      document.getElementById('ingredientForm').reset();
+      document.getElementById('ingId').value = '';
+    };
+
+    document.getElementById('ingredientForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('ingId').value || 'ing_' + Date.now();
+      const item = {
+        id,
+        name: document.getElementById('ingName').value.trim(),
+        category: document.getElementById('ingCategory').value,
+        packPrice: Number(document.getElementById('ingPackPrice').value),
+        packQty: Number(document.getElementById('ingPackQty').value),
+        unit: document.getElementById('ingUnit').value.trim()
+      };
+      const idx = state.data.ingredients.findIndex(x => x.id === id);
+      if (idx >= 0) state.data.ingredients[idx] = item;
+      else state.data.ingredients.push(item);
+      resetIngredientForm();
+      saveCloud();
+      renderAll();
+    });
+
+    // Recipes
+    window.addRecipeItemRow = (ingId = '', qty = '') => {
+      const container = document.getElementById('recipeItemsContainer');
+      const row = document.createElement('div');
+      row.className = 'flex flex-wrap sm:flex-nowrap gap-2 items-center recipe-item-row';
+      const opts = state.data.ingredients.map(i =>
+        `<option value="${i.id}" ${i.id === ingId ? 'selected' : ''}>${i.name} ($${getUnitCost(i).toFixed(2)}/${i.unit})</option>`
+      ).join('');
+      row.innerHTML = `
+        <select class="flex-1 px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white rec-item-ing" onchange="updateRecipePreview()">${opts}</select>
+        <input type="number" step="0.01" min="0" placeholder="用量" value="${qty}" oninput="updateRecipePreview()" class="w-28 px-3 py-2 rounded-xl border border-borderWarm text-sm rec-item-qty" />
+        <button type="button" onclick="this.parentElement.remove(); updateRecipePreview();" class="px-2.5 py-2 rounded-xl text-red-600 hover:bg-red-50 text-xs font-semibold">移除</button>
+      `;
+      container.appendChild(row);
+      updateRecipePreview();
+    };
+
+    window.updateRecipePreview = () => {
+      const items = [...document.querySelectorAll('.recipe-item-row')].map(r => ({
+        ingId: r.querySelector('.rec-item-ing').value,
+        qty: Number(r.querySelector('.rec-item-qty').value) || 0
+      }));
+      const price = Number(document.getElementById('recPrice').value) || 0;
+      const overhead = Number(document.getElementById('recOverhead').value) || 0;
+      const { totalCost, profit, costRate } = calcRecipe({ items, price, overhead });
+      document.getElementById('recipeLiveSummary').innerHTML = `
+        <span>總成本：<strong class="text-coffee">$${totalCost.toFixed(1)}</strong></span>
+        <span>毛利：<strong class="text-emerald-700">$${profit.toFixed(1)}</strong></span>
+        <span>成本率：<strong class="${costRate > 38 ? 'text-red-600' : 'text-coffee'}">${costRate.toFixed(1)}%</strong></span>
+      `;
+    };
+
+    window.resetRecipeForm = () => {
+      document.getElementById('recipeForm').reset();
+      document.getElementById('recId').value = '';
+      document.getElementById('recipeItemsContainer').innerHTML = '';
+      addRecipeItemRow();
+    };
+
+    window.editRecipe = (id) => {
+      const r = state.data.recipes.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('recId').value = r.id;
+      document.getElementById('recName').value = r.name;
+      document.getElementById('recCategory').value = r.category;
+      document.getElementById('recPrice').value = r.price;
+      document.getElementById('recOverhead').value = r.overhead || 0;
+      document.getElementById('recipeItemsContainer').innerHTML = '';
+      (r.items || []).forEach(it => addRecipeItemRow(it.ingId, it.qty));
+      updateRecipePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteRecipe = (id) => {
+      if (!confirm('確定刪除此商品配方？')) return;
+      state.data.recipes = state.data.recipes.filter(x => x.id !== id);
+      saveCloud();
+      renderAll();
+    };
+
+    document.getElementById('recipeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('recId').value || 'rec_' + Date.now();
+      const items = [...document.querySelectorAll('.recipe-item-row')].map(r => ({
+        ingId: r.querySelector('.rec-item-ing').value,
+        qty: Number(r.querySelector('.rec-item-qty').value) || 0
+      }));
+      const rec = {
+        id,
+        name: document.getElementById('recName').value.trim(),
+        category: document.getElementById('recCategory').value.trim(),
+        price: Number(document.getElementById('recPrice').value),
+        overhead: Number(document.getElementById('recOverhead').value) || 0,
+        items
+      };
+      const idx = state.data.recipes.findIndex(x => x.id === id);
+      if (idx >= 0) state.data.recipes[idx] = rec;
+      else state.data.recipes.push(rec);
+      resetRecipeForm();
+      saveCloud();
+      renderAll();
+    });
+
+    function renderRecipes() {
+      document.getElementById('recipesCardList').innerHTML = state.data.recipes.map(r => {
+        const { totalCost, profit, costRate } = calcRecipe(r);
+        return `
+          <div class="card p-4 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="font-bold text-coffee">${r.name}</div>
+                <div class="text-xs text-stone-500">${r.category} • 售價 $${fmt(r.price)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${costRate > 38 ? 'bg-red-50 text-red-700' : 'bg-coffee-soft text-coffee'}">${costRate.toFixed(1)}%</span>
+            </div>
+            <div class="text-xs text-stone-600 flex justify-between border-t border-borderWarm pt-2">
+              <span>總成本 $${totalCost.toFixed(1)}</span>
+              <span class="text-emerald-700 font-semibold">毛利 $${profit.toFixed(1)}</span>
+            </div>
+            <div class="flex justify-end gap-3 text-xs pt-1">
+              <button onclick="editRecipe('${r.id}')" class="text-coffee font-medium hover:underline">編輯</button>
+              <button onclick="deleteRecipe('${r.id}')" class="text-red-600 hover:underline">刪除</button>
+            </div>
+          </div>`;
+      }).join('') || '<div class="text-stone-400 text-sm">尚未建立商品配方</div>';
+    }
+
+    // Pricing
+    window.renderPricing = () => {
+      const sel = document.getElementById('pricingProductSelect');
+      const prev = sel.value;
+      sel.innerHTML = state.data.recipes.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+      if (prev && state.data.recipes.some(r => r.id === prev)) sel.value = prev;
+      selectPricingProduct();
+
+      document.getElementById('pricingMatrixBody').innerHTML = state.data.recipes.map(r => {
+        const { totalCost } = calcRecipe(r);
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-medium text-coffee">${r.name}</td>
+            <td class="py-2 px-3 text-right">$${totalCost.toFixed(1)}</td>
+            <td class="py-2 px-3 text-right font-semibold">$${fmt(r.price)}</td>
+            <td class="py-2 px-3 text-right">$${Math.ceil(totalCost / 0.25)}</td>
+            <td class="py-2 px-3 text-right text-coffee font-semibold">$${Math.ceil(totalCost / 0.30)}</td>
+            <td class="py-2 px-3 text-right">$${Math.ceil(totalCost / 0.35)}</td>
+            <td class="py-2 pl-3 text-right">$${Math.ceil(totalCost / 0.40)}</td>
+          </tr>`;
+      }).join('');
+    };
+
+    window.selectPricingProduct = () => {
+      const id = document.getElementById('pricingProductSelect').value;
+      const r = state.data.recipes.find(x => x.id === id);
+      if (r) document.getElementById('simPrice').value = r.price;
+      renderPricingSim();
+    };
+
+    window.renderPricingSim = () => {
+      const id = document.getElementById('pricingProductSelect').value;
+      const r = state.data.recipes.find(x => x.id === id);
+      if (!r) return;
+      const { totalCost } = calcRecipe(r);
+      const targetRate = Number(document.getElementById('simTargetRate').value);
+      const simPrice = Number(document.getElementById('simPrice').value);
+      const fixedCost = Number(document.getElementById('simFixedCost').value) || 0;
+      document.getElementById('simTargetRateVal').textContent = `${targetRate}%`;
+      document.getElementById('simPriceVal').textContent = `$${simPrice}`;
+
+      const recPrice = Math.ceil(totalCost / (targetRate / 100));
+      const simProfit = simPrice - totalCost;
+      const simRate = simPrice > 0 ? (totalCost / simPrice) * 100 : 0;
+      const breakeven = simProfit > 0 ? Math.ceil(fixedCost / simProfit) : '—';
+
+      document.getElementById('pricingSimOutput').innerHTML = `
+        <div class="p-3 rounded-xl bg-coffee-soft"><div class="text-xs text-stone-500">依目標成本率建議價</div><div class="text-xl font-bold text-coffee mt-1">$${recPrice}</div></div>
+        <div class="p-3 rounded-xl bg-coffee-soft"><div class="text-xs text-stone-500">模擬單件毛利</div><div class="text-xl font-bold text-emerald-700 mt-1">$${simProfit.toFixed(1)}</div></div>
+        <div class="p-3 rounded-xl bg-coffee-soft"><div class="text-xs text-stone-500">模擬成本率</div><div class="text-xl font-bold ${simRate > 38 ? 'text-red-600' : 'text-coffee'} mt-1">${simRate.toFixed(1)}%</div></div>
+        <div class="p-3 rounded-xl bg-coffee-soft"><div class="text-xs text-stone-500">損益平衡銷量 (份/月)</div><div class="text-xl font-bold text-coffee mt-1">${breakeven}</div></div>
+      `;
+    };
+
+    // Cloud Modal & Backup
+    window.openCloudModal = () => {
+      document.getElementById('workspaceIdInput').value = state.workspaceId;
+      document.getElementById('cloudModal').classList.remove('hidden');
+    };
+    window.closeCloudModal = () => document.getElementById('cloudModal').classList.add('hidden');
+    window.saveWorkspaceId = () => {
+      const ws = document.getElementById('workspaceIdInput').value.trim() || 'default';
+      state.workspaceId = ws;
+      localStorage.setItem(WS_KEY, ws);
+      if (state.user) document.getElementById('cloudPathDisplay').textContent = `users/${state.user.uid}/workspaces/${ws}`;
+      closeCloudModal();
+      loadCloud();
+    };
+    window.copyRules = () => {
+      navigator.clipboard.writeText(document.getElementById('rulesCode').textContent);
+      alert('已複製 Firestore 安全規則！');
+    };
+
+    window.exportJSON = () => {
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `wantit-cost-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    };
+
+    window.importJSON = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.ingredients) && Array.isArray(parsed.recipes)) {
+            state.data = parsed;
+            saveCloud();
+            renderAll();
+            alert('匯入成功！');
+          } else alert('JSON 格式不符合。');
+        } catch { alert('讀取檔案失敗。'); }
+      };
+      reader.readAsText(file);
+    };
+
+    window.resetSampleData = () => {
+      if (!confirm('確定要重設為範例資料嗎？')) return;
+      state.data = structuredClone(SAMPLE_DATA);
+      saveCloud();
+      renderAll();
+    };
+
+    function renderAll() {
+      renderDashboard();
+      renderIngredients();
+      renderRecipes();
+      renderPricing();
+      if (!document.getElementById('recipeItemsContainer').children.length) addRecipeItemRow();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

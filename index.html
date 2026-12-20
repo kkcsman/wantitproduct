@@ -130,10 +130,10 @@
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="openCloudModal()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">雲端設定 / 規則</button>
           <button onclick="syncNow()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">立即同步</button>
-          <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">匯出 JSON</button>
+          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">匯出 CSV</button>
           <label class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition cursor-pointer">
-            匯入 JSON
-            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+            匯入 CSV
+            <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
           </label>
           <button onclick="resetSampleData()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-stone-600 hover:bg-stone-100 transition">重設範例</button>
           <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-lg bg-coffee-soft hover:bg-borderWarm text-xs font-semibold text-coffee transition">登出</button>
@@ -202,11 +202,19 @@
             <h2 class="text-base font-bold text-coffee">新增 / 編輯食材</h2>
             <button onclick="resetIngredientForm()" class="text-xs text-stone-500 hover:text-coffee underline">清空表單</button>
           </div>
-          <form id="ingredientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <form id="ingredientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3 items-end">
             <input type="hidden" id="ingId" />
             <div class="lg:col-span-2">
               <label class="block text-xs text-stone-500 mb-1">食材名稱</label>
               <input id="ingName" required placeholder="例如：衣索比亞熟豆、鮮乳" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">廠商</label>
+              <input id="ingSupplier" placeholder="例如：生豆商、乳品廠" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">進貨日期</label>
+              <input id="ingPurchaseDate" type="date" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white" />
             </div>
             <div>
               <label class="block text-xs text-stone-500 mb-1">分類</label>
@@ -241,13 +249,15 @@
         <div class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="ingCategoryPills" class="flex flex-wrap gap-2"></div>
-            <input id="ingSearch" oninput="renderIngredients()" placeholder="搜尋食材名稱..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-sm w-full sm:w-60" />
+            <input id="ingSearch" oninput="renderIngredients()" placeholder="搜尋食材名稱或廠商..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-sm w-full sm:w-60" />
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead>
                 <tr class="border-b border-borderWarm text-xs text-stone-500">
                   <th class="py-2 pr-3">名稱</th>
+                  <th class="py-2 px-3">廠商</th>
+                  <th class="py-2 px-3">進貨日期</th>
                   <th class="py-2 px-3">分類</th>
                   <th class="py-2 px-3 text-right">進貨價</th>
                   <th class="py-2 px-3 text-right">包裝規格</th>
@@ -423,12 +433,12 @@
 
     const SAMPLE_DATA = {
       ingredients: [
-        { id: 'ing_1', name: '義式配方熟豆', category: '咖啡豆', packPrice: 600, packQty: 454, unit: 'g' },
-        { id: 'ing_2', name: '鮮乳', category: '乳品', packPrice: 95, packQty: 936, unit: 'ml' },
-        { id: 'ing_3', name: '燕麥奶', category: '乳品', packPrice: 130, packQty: 1000, unit: 'ml' },
-        { id: 'ing_4', name: '阿薩姆紅茶', category: '茶葉/粉類', packPrice: 280, packQty: 600, unit: 'g' },
-        { id: 'ing_5', name: '黑糖珍珠', category: '糖漿/配料', packPrice: 120, packQty: 1000, unit: 'g' },
-        { id: 'ing_6', name: '外帶冷飲杯組(含蓋/吸管)', category: '包材/耗材', packPrice: 220, packQty: 50, unit: '組' }
+        { id: 'ing_1', name: '義式配方熟豆', supplier: '丸義自烘', purchaseDate: '2026-12-15', category: '咖啡豆', packPrice: 600, packQty: 454, unit: 'g' },
+        { id: 'ing_2', name: '鮮乳', supplier: '在地牧場', purchaseDate: '2026-12-18', category: '乳品', packPrice: 95, packQty: 936, unit: 'ml' },
+        { id: 'ing_3', name: '燕麥奶', supplier: 'OATLY 經銷', purchaseDate: '2026-12-10', category: '乳品', packPrice: 130, packQty: 1000, unit: 'ml' },
+        { id: 'ing_4', name: '阿薩姆紅茶', supplier: '茶行供應', purchaseDate: '2026-12-01', category: '茶葉/粉類', packPrice: 280, packQty: 600, unit: 'g' },
+        { id: 'ing_5', name: '黑糖珍珠', supplier: '配料商', purchaseDate: '2026-12-12', category: '糖漿/配料', packPrice: 120, packQty: 1000, unit: 'g' },
+        { id: 'ing_6', name: '外帶冷飲杯組(含蓋/吸管)', supplier: '包材行', purchaseDate: '2026-11-28', category: '包材/耗材', packPrice: 220, packQty: 50, unit: '組' }
       ],
       recipes: [
         {
@@ -737,11 +747,13 @@
       const q = (document.getElementById('ingSearch').value || '').toLowerCase();
       const rows = state.data.ingredients.filter(i =>
         (state.ingFilter === '全部' || i.category === state.ingFilter) &&
-        i.name.toLowerCase().includes(q)
+        (i.name.toLowerCase().includes(q) || (i.supplier || '').toLowerCase().includes(q) || (i.purchaseDate || '').includes(q))
       );
       document.getElementById('ingredientsTableBody').innerHTML = rows.map(i => `
         <tr>
           <td class="py-2.5 pr-3 font-medium text-coffee">${i.name}</td>
+          <td class="py-2.5 px-3 text-stone-600">${i.supplier || '—'}</td>
+          <td class="py-2.5 px-3 text-stone-500 font-mono text-xs">${i.purchaseDate || '—'}</td>
           <td class="py-2.5 px-3 text-stone-500">${i.category}</td>
           <td class="py-2.5 px-3 text-right">$${fmt(i.packPrice)}</td>
           <td class="py-2.5 px-3 text-right">${fmt(i.packQty)} ${i.unit}</td>
@@ -750,7 +762,7 @@
             <button onclick="editIngredient('${i.id}')" class="text-xs text-coffee hover:underline">編輯</button>
             <button onclick="deleteIngredient('${i.id}')" class="text-xs text-red-600 hover:underline">刪除</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="6" class="py-6 text-center text-stone-400">沒有符合的食材</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="8" class="py-6 text-center text-stone-400">沒有符合的食材</td></tr>';
     };
 
     window.stateSetIngFilter = (c) => { state.ingFilter = c; renderIngredients(); };
@@ -760,6 +772,8 @@
       if (!i) return;
       document.getElementById('ingId').value = i.id;
       document.getElementById('ingName').value = i.name;
+      document.getElementById('ingSupplier').value = i.supplier || '';
+      document.getElementById('ingPurchaseDate').value = i.purchaseDate || '';
       document.getElementById('ingCategory').value = i.category;
       document.getElementById('ingPackPrice').value = i.packPrice;
       document.getElementById('ingPackQty').value = i.packQty;
@@ -776,6 +790,7 @@
     window.resetIngredientForm = () => {
       document.getElementById('ingredientForm').reset();
       document.getElementById('ingId').value = '';
+      document.getElementById('ingPurchaseDate').value = new Date().toISOString().slice(0, 10);
     };
 
     document.getElementById('ingredientForm').addEventListener('submit', (e) => {
@@ -784,6 +799,8 @@
       const item = {
         id,
         name: document.getElementById('ingName').value.trim(),
+        supplier: document.getElementById('ingSupplier').value.trim(),
+        purchaseDate: document.getElementById('ingPurchaseDate').value || '',
         category: document.getElementById('ingCategory').value,
         packPrice: Number(document.getElementById('ingPackPrice').value),
         packQty: Number(document.getElementById('ingPackQty').value),
@@ -977,30 +994,102 @@
       alert('已複製 RTDB 安全規則！');
     };
 
-    window.exportJSON = () => {
-      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function parseCSVLine(line) {
+      const res = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQ) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { res.push(cur); cur = ''; }
+          else cur += ch;
+        }
+      }
+      res.push(cur);
+      return res;
+    }
+
+    window.exportCSV = () => {
+      const header = ['類型', 'ID', '名稱', '廠商', '進貨日期', '分類', '進貨價/售價', '規格量/雜費', '單位', '配方明細(JSON)'];
+      const rows = [header.join(',')];
+      (state.data.ingredients || []).forEach(i => {
+        rows.push(['食材', i.id, i.name, i.supplier || '', i.purchaseDate || '', i.category, i.packPrice, i.packQty, i.unit, ''].map(csvEscape).join(','));
+      });
+      (state.data.recipes || []).forEach(r => {
+        rows.push(['商品', r.id, r.name, '', '', r.category, r.price, r.overhead || 0, '', JSON.stringify(r.items || [])].map(csvEscape).join(','));
+      });
+      // Include UTF-8 BOM so Excel opens Traditional Chinese properly
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `wantit-cost-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `wantit-cost-backup-${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
     };
 
-    window.importJSON = (e) => {
+    window.importCSV = (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.ingredients) && Array.isArray(parsed.recipes)) {
-            state.data = parsed;
+          const text = String(reader.result || '').replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) { alert('CSV 內容為空或格式不正確。'); return; }
+          const ingredients = [];
+          const recipes = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCSVLine(lines[i]);
+            const type = (cols[0] || '').trim();
+            if (type === '食材') {
+              ingredients.push({
+                id: cols[1] || ('ing_' + Date.now() + '_' + i),
+                name: cols[2] || '',
+                supplier: cols[3] || '',
+                purchaseDate: cols[4] || '',
+                category: cols[5] || '其他',
+                packPrice: Number(cols[6]) || 0,
+                packQty: Number(cols[7]) || 1,
+                unit: cols[8] || 'g'
+              });
+            } else if (type === '商品') {
+              let items = [];
+              try { items = JSON.parse(cols[9] || '[]'); } catch { items = []; }
+              recipes.push({
+                id: cols[1] || ('rec_' + Date.now() + '_' + i),
+                name: cols[2] || '',
+                category: cols[5] || '飲品',
+                price: Number(cols[6]) || 0,
+                overhead: Number(cols[7]) || 0,
+                items: Array.isArray(items) ? items : []
+              });
+            }
+          }
+          if (ingredients.length || recipes.length) {
+            state.data = { ingredients, recipes };
             saveCloud();
             renderAll();
-            alert('匯入成功！');
-          } else alert('JSON 格式不符合。');
-        } catch { alert('讀取檔案失敗。'); }
+            alert(`CSV 匯入成功！共 ${ingredients.length} 筆食材、${recipes.length} 筆商品。`);
+          } else {
+            alert('找不到有效的「食材」或「商品」資料列。');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('讀取 CSV 檔案失敗。');
+        } finally {
+          e.target.value = '';
+        }
       };
-      reader.readAsText(file);
+      reader.readAsText(file, 'utf-8');
     };
 
     window.resetSampleData = () => {
@@ -1011,6 +1100,10 @@
     };
 
     function renderAll() {
+      const pdInput = document.getElementById('ingPurchaseDate');
+      if (pdInput && !pdInput.value && !document.getElementById('ingId').value) {
+        pdInput.value = new Date().toISOString().slice(0, 10);
+      }
       renderDashboard();
       renderIngredients();
       renderRecipes();

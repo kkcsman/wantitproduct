@@ -163,6 +163,7 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openAuditModal()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">異動紀錄</button>
           <button onclick="openCloudModal()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">雲端設定 / 規則</button>
           <button onclick="syncNow()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">立即同步</button>
           <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs font-medium text-coffee hover:bg-coffee-soft transition">匯出 CSV</button>
@@ -527,6 +528,34 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Audit Log Modal -->
+  <div id="auditModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="card w-full max-w-3xl max-h-[85vh] flex flex-col p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderWarm pb-3">
+        <div>
+          <h3 class="text-base font-bold text-coffee">商品與配方異動紀錄</h3>
+          <p class="text-xs text-stone-500">自動記錄新增、修改、複製、刪除與 CSV 匯入的差異摘要（同步至 RTDB）</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="auditTargetFilter" onchange="renderAuditLogs()" class="px-2.5 py-1.5 rounded-lg border border-borderWarm text-xs bg-white">
+            <option value="all">全部項目</option>
+            <option value="recipe">單品配方</option>
+            <option value="bundle">商品組合</option>
+            <option value="ingredient">食材主檔</option>
+            <option value="import">CSV 匯入</option>
+          </select>
+          <input id="auditSearch" oninput="renderAuditLogs()" placeholder="搜尋商品名稱或欄位..." class="px-3 py-1.5 rounded-lg border border-borderWarm text-xs w-44" />
+          <button onclick="closeAuditModal()" class="text-stone-400 hover:text-coffee text-lg font-bold px-1">&times;</button>
+        </div>
+      </div>
+      <div id="auditLogList" class="overflow-y-auto space-y-2.5 flex-1 pr-1 text-xs"></div>
+      <div class="flex items-center justify-between pt-3 border-t border-borderWarm text-xs text-stone-500">
+        <span id="auditCountText">共 0 筆紀錄</span>
+        <button type="button" onclick="clearAuditLogs()" class="text-red-600 hover:underline">清除異動紀錄</button>
+      </div>
+    </div>
   </div>
 
   <!-- Cloud Modal -->
@@ -4152,7 +4181,8 @@
             state.data = {
               ingredients: d.ingredients,
               recipes: d.recipes,
-              bundles: Array.isArray(d.bundles) ? d.bundles : []
+              bundles: Array.isArray(d.bundles) ? d.bundles : [],
+              changeLogs: Array.isArray(d.changeLogs) ? d.changeLogs : []
             };
             saveLocal();
           }
@@ -4475,7 +4505,9 @@
 
     window.deleteIngredient = (id) => {
       if (!confirm('確定刪除此食材？')) return;
+      const delIng = state.data.ingredients.find(x => x.id === id);
       state.data.ingredients = state.data.ingredients.filter(x => x.id !== id);
+      appendChangeLog('ingredient', '刪除', id, delIng ? delIng.name : id, ['已移除食材']);
       saveCloud();
       renderAll();
     };
@@ -4500,8 +4532,18 @@
         unit: document.getElementById('ingUnit').value.trim()
       };
       const idx = state.data.ingredients.findIndex(x => x.id === id);
+      const prevIng = idx >= 0 ? state.data.ingredients[idx] : null;
       if (idx >= 0) state.data.ingredients[idx] = item;
       else state.data.ingredients.push(item);
+      const ingDetails = prevIng
+        ? [
+            ...(prevIng.name !== item.name ? [`名稱：${prevIng.name} → ${item.name}`] : []),
+            ...(prevIng.category !== item.category ? [`分類：${prevIng.category} → ${item.category}`] : []),
+            ...(Number(prevIng.packPrice) !== Number(item.packPrice) ? [`進貨價：$${prevIng.packPrice} → $${item.packPrice}`] : []),
+            ...(Number(prevIng.packQty) !== Number(item.packQty) ? [`規格量：${prevIng.packQty} → ${item.packQty}`] : [])
+          ]
+        : [`新增食材（$${item.packPrice} / ${item.packQty}${item.unit}）`];
+      appendChangeLog('ingredient', prevIng ? '修改' : '新增', item.id, item.name, ingDetails.length ? ingDetails : ['儲存食材']);
       resetIngredientForm();
       saveCloud();
       renderAll();
@@ -4602,6 +4644,7 @@
       }
       if (!confirm(msg)) return;
       state.data.recipes = state.data.recipes.filter(x => x.id !== id);
+      appendChangeLog('recipe', '刪除', id, target ? target.name : id, affectedBundles.length ? [`受影響組合：${affectedBundles.map(b => b.name).join('、')}`] : ['已移除配方']);
       saveCloud();
       renderAll();
     };
@@ -4622,8 +4665,10 @@
         items
       };
       const idx = state.data.recipes.findIndex(x => x.id === id);
+      const prevRec = idx >= 0 ? state.data.recipes[idx] : null;
       if (idx >= 0) state.data.recipes[idx] = rec;
       else state.data.recipes.push(rec);
+      appendChangeLog('recipe', prevRec ? '修改' : '新增', rec.id, rec.name, diffRecipe(prevRec, rec));
       resetRecipeForm();
       saveCloud();
       renderAll();
@@ -4638,6 +4683,7 @@
         name: `${r.name}（複製）`
       };
       state.data.recipes.unshift(copy);
+      appendChangeLog('recipe', '複製', copy.id, copy.name, [`來源配方：${r.name}`]);
       saveCloud();
       renderAll();
       editRecipe(copy.id);
@@ -4747,7 +4793,9 @@
 
     window.deleteBundle = (id) => {
       if (!confirm('確定刪除此商品組合？')) return;
+      const delBun = (state.data.bundles || []).find(x => x.id === id);
       state.data.bundles = (state.data.bundles || []).filter(x => x.id !== id);
+      appendChangeLog('bundle', '刪除', id, delBun ? delBun.name : id, ['已移除組合']);
       saveCloud();
       renderAll();
     };
@@ -4769,8 +4817,10 @@
         items
       };
       const idx = state.data.bundles.findIndex(x => x.id === id);
+      const prevBun = idx >= 0 ? state.data.bundles[idx] : null;
       if (idx >= 0) state.data.bundles[idx] = bun;
       else state.data.bundles.push(bun);
+      appendChangeLog('bundle', prevBun ? '修改' : '新增', bun.id, bun.name, diffBundle(prevBun, bun));
       resetBundleForm();
       saveCloud();
       renderAll();
@@ -4997,6 +5047,112 @@
       renderPricing();
     };
 
+
+    function appendChangeLog(entityType, action, targetId, targetName, details = []) {
+      if (!Array.isArray(state.data.changeLogs)) state.data.changeLogs = [];
+      const entry = {
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ts: new Date().toISOString(),
+        actor: (state.user && state.user.email) || (state.offlineMode ? '離線模式' : '本機'),
+        entityType,
+        action,
+        targetId,
+        targetName,
+        details
+      };
+      state.data.changeLogs.unshift(entry);
+      if (state.data.changeLogs.length > 300) {
+        state.data.changeLogs = state.data.changeLogs.slice(0, 300);
+      }
+    }
+
+    function diffRecipe(prev, next) {
+      const changes = [];
+      if (!prev) return ['建立新配方'];
+      if (prev.name !== next.name) changes.push(`名稱：${prev.name} → ${next.name}`);
+      if (prev.category !== next.category) changes.push(`分類：${prev.category} → ${next.category}`);
+      if (Number(prev.price) !== Number(next.price)) changes.push(`售價：$${prev.price} → $${next.price}`);
+      if (Number(prev.overhead || 0) !== Number(next.overhead || 0)) changes.push(`雜費：$${prev.overhead || 0} → $${next.overhead || 0}`);
+      const prevMap = new Map();
+      (prev.items || []).forEach(it => prevMap.set(it.ingId, (prevMap.get(it.ingId) || 0) + (Number(it.qty) || 0)));
+      const nextMap = new Map();
+      (next.items || []).forEach(it => nextMap.set(it.ingId, (nextMap.get(it.ingId) || 0) + (Number(it.qty) || 0)));
+      const allKeys = new Set([...prevMap.keys(), ...nextMap.keys()]);
+      allKeys.forEach(k => {
+        const pQty = prevMap.get(k);
+        const nQty = nextMap.get(k);
+        const ingName = (state.data.ingredients || []).find(i => i.id === k)?.name || k;
+        if (pQty === undefined) changes.push(`新增食材「${ingName}」×${nQty}`);
+        else if (nQty === undefined) changes.push(`移除食材「${ingName}」`);
+        else if (pQty !== nQty) changes.push(`調整「${ingName}」用量：${pQty} → ${nQty}`);
+      });
+      return changes.length ? changes : ['儲存配方（無欄位變更）'];
+    }
+
+    function diffBundle(prev, next) {
+      const changes = [];
+      if (!prev) return ['建立新組合'];
+      if (prev.name !== next.name) changes.push(`名稱：${prev.name} → ${next.name}`);
+      if (prev.category !== next.category) changes.push(`分類：${prev.category} → ${next.category}`);
+      if (Number(prev.price) !== Number(next.price)) changes.push(`售價：$${prev.price} → $${next.price}`);
+      if (Number(prev.overhead || 0) !== Number(next.overhead || 0)) changes.push(`盒裝/雜費：$${prev.overhead || 0} → $${next.overhead || 0}`);
+      const prevMap = new Map();
+      (prev.items || []).forEach(it => prevMap.set(it.recId, (prevMap.get(it.recId) || 0) + (Number(it.qty) || 0)));
+      const nextMap = new Map();
+      (next.items || []).forEach(it => nextMap.set(it.recId, (nextMap.get(it.recId) || 0) + (Number(it.qty) || 0)));
+      const allKeys = new Set([...prevMap.keys(), ...nextMap.keys()]);
+      allKeys.forEach(k => {
+        const pQty = prevMap.get(k);
+        const nQty = nextMap.get(k);
+        const recName = (state.data.recipes || []).find(r => r.id === k)?.name || k;
+        if (pQty === undefined) changes.push(`新增單品「${recName}」×${nQty}`);
+        else if (nQty === undefined) changes.push(`移除單品「${recName}」`);
+        else if (pQty !== nQty) changes.push(`調整「${recName}」數量：${pQty} → ${nQty}`);
+      });
+      return changes.length ? changes : ['儲存組合（無欄位變更）'];
+    }
+
+    window.openAuditModal = () => {
+      renderAuditLogs();
+      document.getElementById('auditModal').classList.remove('hidden');
+    };
+    window.closeAuditModal = () => document.getElementById('auditModal').classList.add('hidden');
+    window.clearAuditLogs = () => {
+      if (!confirm('確定要清除所有異動紀錄嗎？')) return;
+      state.data.changeLogs = [];
+      saveCloud();
+      renderAuditLogs();
+    };
+    window.renderAuditLogs = () => {
+      const logs = state.data.changeLogs || [];
+      const typeFilter = document.getElementById('auditTargetFilter')?.value || 'all';
+      const q = (document.getElementById('auditSearch')?.value || '').trim().toLowerCase();
+      const filtered = logs.filter(l => {
+        const matchType = typeFilter === 'all' || l.entityType === typeFilter;
+        const hay = `${l.targetName || ''} ${l.action || ''} ${(l.details || []).join(' ')}`.toLowerCase();
+        return matchType && (!q || hay.includes(q));
+      });
+      const labelMap = { recipe: '單品配方', bundle: '商品組合', ingredient: '食材主檔', import: 'CSV 匯入' };
+      document.getElementById('auditLogList').innerHTML = filtered.map(l => {
+        const dt = new Date(l.ts).toLocaleString('zh-TW', { hour12: false });
+        const detHtml = (l.details || []).map(d => `<li class="text-stone-600">• ${d}</li>`).join('');
+        return `
+          <div class="p-3 rounded-xl border border-borderWarm bg-stone-50/60 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-coffee-soft text-coffee font-semibold">${labelMap[l.entityType] || l.entityType}</span>
+                <span class="font-bold text-coffee">${l.targetName || l.targetId}</span>
+                <span class="text-gold font-semibold">${l.action}</span>
+              </div>
+              <span class="font-mono text-[11px] text-stone-400">${dt} • ${l.actor || ''}</span>
+            </div>
+            ${detHtml ? `<ul class="space-y-0.5 pl-1">${detHtml}</ul>` : ''}
+          </div>`;
+      }).join('') || '<div class="py-8 text-center text-stone-400">尚無符合的異動紀錄</div>';
+      const cntEl = document.getElementById('auditCountText');
+      if (cntEl) cntEl.textContent = `顯示 ${filtered.length} / ${logs.length} 筆紀錄`;
+    };
+
     // Cloud Modal & Backup
     window.openCloudModal = () => {
       document.getElementById('workspaceIdInput').value = state.workspaceId;
@@ -5136,8 +5292,10 @@
             state.data = {
               ingredients: mergeById(state.data.ingredients, ingredients),
               recipes: mergeById(state.data.recipes, recipes),
-              bundles: mergeById(state.data.bundles, bundles)
+              bundles: mergeById(state.data.bundles, bundles),
+              changeLogs: state.data.changeLogs || []
             };
+            appendChangeLog('import', '合併匯入', file.name, file.name, [`食材 ${ingredients.length} 筆、商品 ${recipes.length} 筆、組合 ${bundles.length} 筆`]);
             saveCloud();
             renderAll();
             alert(
@@ -5146,7 +5304,9 @@
               `目前總計：食材 ${state.data.ingredients.length} 筆、商品 ${state.data.recipes.length} 筆、組合 ${state.data.bundles.length} 筆。`
             );
           } else {
-            state.data = { ingredients, recipes, bundles };
+            const prevLogs = state.data.changeLogs || [];
+            state.data = { ingredients, recipes, bundles, changeLogs: prevLogs };
+            appendChangeLog('import', '覆蓋匯入', file.name, file.name, [`食材 ${ingredients.length} 筆、商品 ${recipes.length} 筆、組合 ${bundles.length} 筆`]);
             saveCloud();
             renderAll();
             alert(`CSV 覆蓋匯入完成！共 ${ingredients.length} 筆食材、${recipes.length} 筆商品、${bundles.length} 筆組合。`);

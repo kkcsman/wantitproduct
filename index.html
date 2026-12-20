@@ -4572,9 +4572,10 @@
       const matchedIng = ingId ? state.data.ingredients.find(i => i.id === ingId) : null;
       const selectedCat = matchedIng ? matchedIng.category : (cats[1] || '全部');
 
-      const catOpts = cats.map(c =>
-        `<option value="${c}" ${c === selectedCat ? 'selected' : ''}>${c}</option>`
-      ).join('');
+      const catOpts = cats.map(c => {
+        const esc = String(c).replace(/"/g, '&quot;');
+        return `<option value="${esc}" ${c === selectedCat ? 'selected' : ''}>${c}</option>`;
+      }).join('');
 
       const filteredIngs = selectedCat === '全部'
         ? state.data.ingredients
@@ -4659,7 +4660,7 @@
       const rec = {
         id,
         name: document.getElementById('recName').value.trim(),
-        category: document.getElementById('recCategory').value.trim(),
+        category: (document.getElementById('recCategory').value || '').trim() || '未分類',
         price: Number(document.getElementById('recPrice').value),
         overhead: Number(document.getElementById('recOverhead').value) || 0,
         items
@@ -4692,10 +4693,13 @@
     function renderRecipes() {
       const allRecipes = state.data.recipes || [];
       const catSel = document.getElementById('recCategoryFilter');
+      const prevCat = catSel ? (catSel.value || '全部') : '全部';
+      const cats = ['全部', ...new Set(allRecipes.map(r => (r.category || '未分類').trim()))];
       if (catSel) {
-        const prevCat = catSel.value || '全部';
-        const cats = ['全部', ...new Set(allRecipes.map(r => r.category || '未分類'))];
-        catSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        catSel.innerHTML = cats.map(c => {
+          const esc = c.replace(/"/g, '&quot;');
+          return `<option value="${esc}">${c}</option>`;
+        }).join('');
         catSel.value = cats.includes(prevCat) ? prevCat : '全部';
       }
       const selCat = catSel ? catSel.value : '全部';
@@ -4915,7 +4919,8 @@
       if (pillsEl) {
         pillsEl.innerHTML = categories.map(cat => {
           const count = cat === '全部' ? allItems.length : allItems.filter(x => x.category === cat).length;
-          return `<button type="button" onclick="setPricingCategory('${cat}')" class="pill-btn ${state.pricingCategory === cat ? 'active' : ''} px-3 py-1 rounded-full border border-borderWarm text-xs font-medium transition">${cat} (${count})</button>`;
+          const safeArg = encodeURIComponent(cat);
+          return `<button type="button" onclick="setPricingCategory(decodeURIComponent('${safeArg}'))" class="pill-btn ${state.pricingCategory === cat ? 'active' : ''} px-3 py-1 rounded-full border border-borderWarm text-xs font-medium transition">${cat} (${count})</button>`;
         }).join('');
       }
 

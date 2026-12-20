@@ -1,0 +1,2492 @@
+{
+  "products": [
+    {
+      "sheet": "AA180腰果(270g)",
+      "name": "AA180大罐腰果",
+      "category": "陶甕腰果",
+      "price": 450.0,
+      "cost": 126.12,
+      "profit": 323.88,
+      "rate": 28.03,
+      "rec30": 421,
+      "rec35": 361,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "AA26agu201_1",
+          "name": "姚華WW180腰果",
+          "unitPrice": 0.3917,
+          "unit": "g",
+          "qty": 297.0,
+          "cost": 116.325
+        },
+        {
+          "code": "C25nov37-1",
+          "name": "淘寶食品塑料腰果罐(大)",
+          "unitPrice": 9.175,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 9.175
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "AA180 腰果 (135g) ",
+      "name": "AA180小罐腰果",
+      "category": "陶甕腰果",
+      "price": 250.0,
+      "cost": 70.78,
+      "profit": 179.22,
+      "rate": 28.31,
+      "rec30": 236,
+      "rec35": 203,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "AA26agu201_1",
+          "name": "姚華WW180腰果",
+          "unitPrice": 0.3917,
+          "unit": "g",
+          "qty": 148.5,
+          "cost": 58.1625
+        },
+        {
+          "code": "C23",
+          "name": "銅板商店85x65透明塑膠罐 (含墊片)",
+          "unitPrice": 12.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 12.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "1-1單品美式",
+      "name": "1-1單品美式",
+      "category": "現煮飲品",
+      "price": 70.0,
+      "cost": 16.6,
+      "profit": 53.4,
+      "rate": 23.72,
+      "rec30": 56,
+      "rec35": 48,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 5,
+      "items": [
+        {
+          "code": "C25nov38",
+          "name": "樂波包裝工廠12oz冷熱共用杯",
+          "unitPrice": 1.35,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.35
+        },
+        {
+          "code": "C25nov39",
+          "name": "樂波包裝工廠清水模杯套",
+          "unitPrice": 1.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.0
+        },
+        {
+          "code": "C26may40_1",
+          "name": "樂波包裝工廠JC90 PP90白咖啡杯蓋",
+          "unitPrice": 0.95,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.95
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        },
+        {
+          "code": "OA09",
+          "name": "自製3-11 單品咖啡豆_薇拉省",
+          "unitPrice": 0.5969,
+          "unit": "g",
+          "qty": 21.450000000000003,
+          "cost": 12.8029
+        }
+      ]
+    },
+    {
+      "sheet": "1-2單品拿鐵",
+      "name": "1-2單品拿鐵",
+      "category": "現煮飲品",
+      "price": 95.0,
+      "cost": 26.39,
+      "profit": 68.61,
+      "rate": 27.78,
+      "rec30": 88,
+      "rec35": 76,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 5,
+      "items": [
+        {
+          "code": "B22",
+          "name": "Costco義美牛奶",
+          "unitPrice": 0.0688,
+          "unit": "g",
+          "qty": 250.0,
+          "cost": 17.1875
+        },
+        {
+          "code": "C25nov38",
+          "name": "樂波包裝工廠12oz冷熱共用杯",
+          "unitPrice": 1.35,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.35
+        },
+        {
+          "code": "C26may40_1",
+          "name": "樂波包裝工廠JC90 PP90白咖啡杯蓋",
+          "unitPrice": 0.95,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.95
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        },
+        {
+          "code": "OA09",
+          "name": "自製3-11 單品咖啡豆_薇拉省",
+          "unitPrice": 0.5969,
+          "unit": "g",
+          "qty": 10.725000000000001,
+          "cost": 6.4015
+        }
+      ]
+    },
+    {
+      "sheet": "1-3手沖咖啡",
+      "name": "1-3手沖咖啡",
+      "category": "現煮飲品",
+      "price": 120.0,
+      "cost": 18.1,
+      "profit": 101.9,
+      "rate": 15.08,
+      "rec30": 61,
+      "rec35": 52,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "C25nov38",
+          "name": "樂波包裝工廠12oz冷熱共用杯",
+          "unitPrice": 1.35,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.35
+        },
+        {
+          "code": "C25nov39",
+          "name": "樂波包裝工廠清水模杯套",
+          "unitPrice": 1.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.0
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        },
+        {
+          "code": "A25nov802",
+          "name": "川本哥倫比亞-百香卡多索 水洗",
+          "unitPrice": 0.693,
+          "unit": "g",
+          "qty": 22.0,
+          "cost": 15.246
+        }
+      ]
+    },
+    {
+      "sheet": "1-4冷萃咖啡",
+      "name": "1-4冷萃咖啡",
+      "category": "現煮飲品",
+      "price": 130.0,
+      "cost": 22.84,
+      "profit": 107.16,
+      "rate": 17.57,
+      "rec30": 77,
+      "rec35": 66,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 3,
+      "items": [
+        {
+          "code": "C25aug41",
+          "name": "淘寶可滋飲料瓶塑料食品级塑料瓶",
+          "unitPrice": 5.0035,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 5.0035
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        },
+        {
+          "code": "OA07",
+          "name": "自製罕貝拉_熟豆",
+          "unitPrice": 0.7881,
+          "unit": "g",
+          "qty": 22.0,
+          "cost": 17.3383
+        }
+      ]
+    },
+    {
+      "sheet": "1-5氣泡美式",
+      "name": "1-5氣泡美式",
+      "category": "現煮飲品",
+      "price": 85.0,
+      "cost": 21.11,
+      "profit": 63.89,
+      "rate": 24.84,
+      "rec30": 71,
+      "rec35": 61,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 5,
+      "items": [
+        {
+          "code": "B25sep21",
+          "name": "酷澎雪碧無糖",
+          "unitPrice": 0.0367,
+          "unit": "g",
+          "qty": 150.0,
+          "cost": 5.5104
+        },
+        {
+          "code": "C25nov38",
+          "name": "樂波包裝工廠12oz冷熱共用杯",
+          "unitPrice": 1.35,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.35
+        },
+        {
+          "code": "C26may40_1",
+          "name": "樂波包裝工廠JC90 PP90白咖啡杯蓋",
+          "unitPrice": 0.95,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.95
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        },
+        {
+          "code": "OA09",
+          "name": "自製3-11 單品咖啡豆_薇拉省",
+          "unitPrice": 0.5969,
+          "unit": "g",
+          "qty": 21.450000000000003,
+          "cost": 12.8029
+        }
+      ]
+    },
+    {
+      "sheet": "1-6青風微光",
+      "name": "1-6青風微光",
+      "category": "現煮飲品",
+      "price": 95.0,
+      "cost": 21.89,
+      "profit": 73.11,
+      "rate": 23.04,
+      "rec30": 73,
+      "rec35": 63,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 6,
+      "items": [
+        {
+          "code": "B25sep21",
+          "name": "酷澎雪碧無糖",
+          "unitPrice": 0.0367,
+          "unit": "g",
+          "qty": 100.0,
+          "cost": 3.6736
+        },
+        {
+          "code": "B26jun24",
+          "name": "蝦皮（台灣農產）青梅濃縮果汁",
+          "unitPrice": 0.174,
+          "unit": "g",
+          "qty": 15.0,
+          "cost": 2.61
+        },
+        {
+          "code": "C25nov38",
+          "name": "樂波包裝工廠12oz冷熱共用杯",
+          "unitPrice": 1.35,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.35
+        },
+        {
+          "code": "C26may40_1",
+          "name": "樂波包裝工廠JC90 PP90白咖啡杯蓋",
+          "unitPrice": 0.95,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.95
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        },
+        {
+          "code": "OA09",
+          "name": "自製3-11 單品咖啡豆_薇拉省",
+          "unitPrice": 0.5969,
+          "unit": "g",
+          "qty": 21.450000000000003,
+          "cost": 12.8029
+        }
+      ]
+    },
+    {
+      "sheet": "1-6燕麥拿鐵 ",
+      "name": "1-6 燕麥拿鐵",
+      "category": "現煮飲品",
+      "price": 115.0,
+      "cost": 30.45,
+      "profit": 84.55,
+      "rate": 26.48,
+      "rec30": 102,
+      "rec35": 88,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 5,
+      "items": [
+        {
+          "code": "B26feb23",
+          "name": "村露國際AVE-NATUR咖啡師燕麥奶",
+          "unitPrice": 0.085,
+          "unit": "g",
+          "qty": 250.0,
+          "cost": 21.25
+        },
+        {
+          "code": "C25nov38",
+          "name": "樂波包裝工廠12oz冷熱共用杯",
+          "unitPrice": 1.35,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.35
+        },
+        {
+          "code": "C26may40_1",
+          "name": "樂波包裝工廠JC90 PP90白咖啡杯蓋",
+          "unitPrice": 0.95,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.95
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        },
+        {
+          "code": "OA09",
+          "name": "自製3-11 單品咖啡豆_薇拉省",
+          "unitPrice": 0.5969,
+          "unit": "g",
+          "qty": 10.725000000000001,
+          "cost": 6.4015
+        }
+      ]
+    },
+    {
+      "sheet": "2-1 配方咖啡豆_暮光葡影",
+      "name": "2-1 濾掛_配方咖啡豆_暮光葡影",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 136.48,
+      "profit": 363.52,
+      "rate": 27.3,
+      "rec30": 455,
+      "rec35": 390,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 5,
+      "items": [
+        {
+          "code": "A702",
+          "name": "宸嶧果汁派對 白葡萄 30kg",
+          "unitPrice": 0.72,
+          "unit": "g",
+          "qty": 82.29375,
+          "cost": 59.2515
+        },
+        {
+          "code": "A701",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.3,
+          "unit": "g",
+          "qty": 232.03125000000003,
+          "cost": 69.6094
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "2-2配方咖啡豆_黃金曼巴",
+      "name": "2-2 濾掛_黃金曼巴",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 117.67,
+      "profit": 382.33,
+      "rate": 23.53,
+      "rec30": 393,
+      "rec35": 337,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 5,
+      "items": [
+        {
+          "code": "A26aug608",
+          "name": "豆超蘇門答臘曼特寧（18目）",
+          "unitPrice": 0.36,
+          "unit": "g",
+          "qty": 176.7857142857143,
+          "cost": 63.6429
+        },
+        {
+          "code": "A701",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.3,
+          "unit": "g",
+          "qty": 154.6875,
+          "cost": 46.4062
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "2-3 配方咖啡豆_茉荔光影",
+      "name": "2-3 濾掛_配方咖啡豆_茉荔光影",
+      "category": "咖啡豆",
+      "price": 550.0,
+      "cost": 149.27,
+      "profit": 400.73,
+      "rate": 27.14,
+      "rec30": 498,
+      "rec35": 427,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 5,
+      "items": [
+        {
+          "code": "A25nov704",
+          "name": "宸嶧果汁派對 荔枝 5kg",
+          "unitPrice": 0.735,
+          "unit": "g",
+          "qty": 61.87500000000001,
+          "cost": 45.4781
+        },
+        {
+          "code": "A26aug605-1",
+          "name": "豆超耶加雪菲夏茉卡G2",
+          "unitPrice": 0.34,
+          "unit": "g",
+          "qty": 282.8571428571429,
+          "cost": 96.1714
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-5 單品咖啡豆_沃卡恰恰蕾",
+      "name": "3-5濾掛_沃卡恰恰蕾",
+      "category": "咖啡豆",
+      "price": 600.0,
+      "cost": 149.93,
+      "profit": 450.07,
+      "rate": 24.99,
+      "rec30": 500,
+      "rec35": 429,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25sep403",
+          "name": "雅柏沃卡恰恰蕾",
+          "unitPrice": 0.46,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 142.3125
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-7 單品咖啡豆_夏茉卡G2",
+      "name": "3-7 濾掛_夏茉卡G2",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 127.83,
+      "profit": 372.17,
+      "rate": 25.57,
+      "rec30": 427,
+      "rec35": 366,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26aug605-1",
+          "name": "豆超耶加雪菲夏茉卡G2",
+          "unitPrice": 0.34,
+          "unit": "g",
+          "qty": 353.5714285714286,
+          "cost": 120.2143
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-8 單品咖啡豆_百香卡多索",
+      "name": "3-8 濾掛_百香卡多索",
+      "category": "咖啡豆",
+      "price": 850.0,
+      "cost": 222.02,
+      "profit": 627.98,
+      "rate": 26.12,
+      "rec30": 741,
+      "rec35": 635,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25nov802",
+          "name": "川本哥倫比亞-百香卡多索 水洗",
+          "unitPrice": 0.693,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 214.3969
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-9 單品咖啡豆_音樂家(蕭邦)",
+      "name": "3-9 濾掛_音樂家(蕭邦)",
+      "category": "咖啡豆",
+      "price": 850.0,
+      "cost": 217.99,
+      "profit": 632.01,
+      "rate": 25.65,
+      "rec30": 727,
+      "rec35": 623,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26apr1100",
+          "name": "黑金（三洋)音樂家-蕭邦 30kg",
+          "unitPrice": 0.68,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 210.375
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-10 單品咖啡豆_音樂家(莫札特) ",
+      "name": "3-10 濾掛_音樂家(莫札特)",
+      "category": "咖啡豆",
+      "price": 800.0,
+      "cost": 196.34,
+      "profit": 603.66,
+      "rate": 24.54,
+      "rec30": 655,
+      "rec35": 561,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25dec1001",
+          "name": "豆桑音樂家-莫札特610/kg*10",
+          "unitPrice": 0.61,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 188.7188
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-11 單品咖啡豆_晚香星玉蘭",
+      "name": "3-10 濾掛_晚香星玉蘭",
+      "category": "咖啡豆",
+      "price": 700.0,
+      "cost": 165.4,
+      "profit": 534.6,
+      "rate": 23.63,
+      "rec30": 552,
+      "rec35": 473,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26jan1003",
+          "name": "豆桑晚香星玉蘭",
+          "unitPrice": 0.51,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 157.7812
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-12 單品咖啡豆_卡法森林G2",
+      "name": "3-12 濾掛_卡法森林G2",
+      "category": "咖啡豆",
+      "price": 550.0,
+      "cost": 129.82,
+      "profit": 420.18,
+      "rate": 23.6,
+      "rec30": 433,
+      "rec35": 371,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26apr1200",
+          "name": "采成衣索比亞 卡法森林 G2水洗",
+          "unitPrice": 0.395,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 122.2031
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-13 單品咖啡豆_紅蠻牛 ",
+      "name": "3-12 濾掛_紅蠻牛",
+      "category": "咖啡豆",
+      "price": 600.0,
+      "cost": 136.94,
+      "profit": 463.06,
+      "rate": 22.82,
+      "rec30": 457,
+      "rec35": 392,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26may308",
+          "name": "豐潤尼加拉瓜-紅蠻牛",
+          "unitPrice": 0.418,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 129.3187
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-14 單品咖啡豆_露西藝伎（日）",
+      "name": "3-14 濾掛_露西藝伎（日）",
+      "category": "咖啡豆",
+      "price": 600.0,
+      "cost": 149.93,
+      "profit": 450.07,
+      "rate": 24.99,
+      "rec30": 500,
+      "rec35": 429,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26aug606",
+          "name": "豆超露西藝伎g1厭氧日曬",
+          "unitPrice": 0.46,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 142.3125
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-15 單品咖啡豆_飛雀藝伎（水）",
+      "name": "3-15 濾掛_飛雀藝伎（水）",
+      "category": "咖啡豆",
+      "price": 600.0,
+      "cost": 143.74,
+      "profit": 456.26,
+      "rate": 23.96,
+      "rec30": 480,
+      "rec35": 411,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26aug607",
+          "name": "豆超非雀藝伎g1水洗",
+          "unitPrice": 0.44,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 136.125
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-16單品咖啡豆_花境藝伎",
+      "name": "3-16濾掛_花境藝伎",
+      "category": "咖啡豆",
+      "price": 850.0,
+      "cost": 217.99,
+      "profit": 632.01,
+      "rate": 25.65,
+      "rec30": 727,
+      "rec35": 623,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "Ａ26nov1300",
+          "name": "啡常生哥倫比亞 花境藝伎",
+          "unitPrice": 0.68,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 210.375
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-17單品咖啡豆_耶加哈努蘇克",
+      "name": "3-17 濾掛_耶加哈努蘇克",
+      "category": "咖啡豆",
+      "price": 700.0,
+      "cost": 156.12,
+      "profit": 543.88,
+      "rate": 22.3,
+      "rec30": 521,
+      "rec35": 447,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26nov902",
+          "name": "源溯衣索比亞 哈努蘇克G1",
+          "unitPrice": 0.48,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 148.5
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-18 單品咖啡豆_羅西商豆",
+      "name": "3-18 濾掛_羅西商豆",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 109.71,
+      "profit": 390.29,
+      "rate": 21.94,
+      "rec30": 366,
+      "rec35": 314,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "Ａ26nov1401",
+          "name": "粉紅森林洪都拉斯 羅希商豆 水洗",
+          "unitPrice": 0.33,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 102.0938
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-19 單品咖啡豆_烏干達水洗",
+      "name": "3-19濾掛_烏干達水洗",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 115.9,
+      "profit": 384.1,
+      "rate": 23.18,
+      "rec30": 387,
+      "rec35": 332,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "Ａ26nov1400",
+          "name": "粉紅森林烏干達 UBW26 水洗",
+          "unitPrice": 0.35,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 108.2812
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "4-1 單品咖啡豆_喜拉朵",
+      "name": "4-1 濾掛_喜拉朵",
+      "category": "咖啡豆",
+      "price": 350.0,
+      "cost": 103.52,
+      "profit": 246.48,
+      "rate": 29.58,
+      "rec30": 346,
+      "rec35": 296,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25sep701_2",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 95.9062
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "4-3 單品咖啡豆_薇拉省",
+      "name": "4-3 濾掛_薇拉省",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 122.09,
+      "profit": 377.91,
+      "rate": 24.42,
+      "rec30": 407,
+      "rec35": 349,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25nov901",
+          "name": "源溯哥倫比亞-薇拉省 小農精選",
+          "unitPrice": 0.37,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 114.4688
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "4-4 單品咖啡豆_ 安提瓜 ＳＨＢ",
+      "name": "4-4 濾掛_安提瓜 ＳＨＢ水洗",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 106.7,
+      "profit": 393.3,
+      "rate": 21.34,
+      "rec30": 356,
+      "rec35": 305,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26may803",
+          "name": "川本瓜地馬拉 安提瓜 ＳＨＢ水洗",
+          "unitPrice": 0.3203,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 99.0825
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "5-1 單品咖啡豆_黃金曼特寧",
+      "name": "5-1 濾掛_黃金曼特寧",
+      "category": "咖啡豆",
+      "price": 550.0,
+      "cost": 134.9,
+      "profit": 415.1,
+      "rate": 24.53,
+      "rec30": 450,
+      "rec35": 386,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26aug608",
+          "name": "豆超蘇門答臘曼特寧（18目）",
+          "unitPrice": 0.36,
+          "unit": "g",
+          "qty": 353.5714285714286,
+          "cost": 127.2857
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "6-1關帝廟5入組",
+      "name": "4-1關帝廟5入組",
+      "category": "禮盒組合",
+      "price": 210.0,
+      "cost": 53.72,
+      "profit": 156.28,
+      "rate": 25.58,
+      "rec30": 180,
+      "rec35": 154,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 10,
+      "items": [
+        {
+          "code": "A601",
+          "name": "豆超迦佑曼特寧",
+          "unitPrice": 0.32,
+          "unit": "g",
+          "qty": 7.8571428571428585,
+          "cost": 2.5143
+        },
+        {
+          "code": "A25sep701_2",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 6.875000000000001,
+          "cost": 2.1313
+        },
+        {
+          "code": "A25sep701_2",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.2625
+        },
+        {
+          "code": "A25sep404",
+          "name": "雅柏班奇瑪吉藝伎卡麥祈",
+          "unitPrice": 0.46,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 6.325
+        },
+        {
+          "code": "A25oct703",
+          "name": "宸嶧肯亞 灰象 水洗",
+          "unitPrice": 0.3,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.125
+        },
+        {
+          "code": "A25nov605",
+          "name": "豆超耶加雪菲夏茉卡G2",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.2625
+        },
+        {
+          "code": "C25oct28_1",
+          "name": "和季欣業濾掛內袋",
+          "unitPrice": 0.5154,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 2.5769
+        },
+        {
+          "code": "C25nov34",
+          "name": "川本濾掛外袋_自製印刷",
+          "unitPrice": 2.4237,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 12.1185
+        }
+      ]
+    },
+    {
+      "sheet": "6-1關帝廟5入組 (2026.11)",
+      "name": "4-1關帝廟5入組",
+      "category": "禮盒組合",
+      "price": 220.0,
+      "cost": 55.66,
+      "profit": 164.34,
+      "rate": 25.3,
+      "rec30": 186,
+      "rec35": 160,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 9,
+      "items": [
+        {
+          "code": "A26aug608",
+          "name": "豆超蘇門答臘曼特寧（18目）",
+          "unitPrice": 0.36,
+          "unit": "g",
+          "qty": 7.8571428571428585,
+          "cost": 2.8286
+        },
+        {
+          "code": "A25sep701_2",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 6.875000000000001,
+          "cost": 2.1313
+        },
+        {
+          "code": "A25sep701_2",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.2625
+        },
+        {
+          "code": "A26apr1200",
+          "name": "采成衣索比亞 卡法森林 G2水洗",
+          "unitPrice": 0.395,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 5.4313
+        },
+        {
+          "code": "A26may803",
+          "name": "川本瓜地馬拉 安提瓜 ＳＨＢ水洗",
+          "unitPrice": 0.3203,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.4037
+        },
+        {
+          "code": "A25sep403",
+          "name": "雅柏沃卡恰恰蕾",
+          "unitPrice": 0.46,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 6.325
+        },
+        {
+          "code": "C25oct28_1",
+          "name": "和季欣業濾掛內袋",
+          "unitPrice": 0.5154,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 2.5769
+        },
+        {
+          "code": "C26nov43",
+          "name": "群富濾掛外袋_自製印刷",
+          "unitPrice": 2.7,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 13.5
+        }
+      ]
+    },
+    {
+      "sheet": "6-2丸義禮盒",
+      "name": "4-2丸義禮盒",
+      "category": "禮盒組合",
+      "price": 210.0,
+      "cost": 53.23,
+      "profit": 156.77,
+      "rate": 25.35,
+      "rec30": 178,
+      "rec35": 153,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 9,
+      "items": [
+        {
+          "code": "A601",
+          "name": "豆超迦佑曼特寧",
+          "unitPrice": 0.32,
+          "unit": "g",
+          "qty": 7.8571428571428585,
+          "cost": 2.5143
+        },
+        {
+          "code": "A25sep701_2",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 6.875000000000001,
+          "cost": 2.1313
+        },
+        {
+          "code": "A25sep701_2",
+          "name": "宸嶧喜拉朵",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.2625
+        },
+        {
+          "code": "A25sep404",
+          "name": "雅柏班奇瑪吉藝伎卡麥祈",
+          "unitPrice": 0.46,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 6.325
+        },
+        {
+          "code": "A25oct703",
+          "name": "宸嶧肯亞 灰象 水洗",
+          "unitPrice": 0.3,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.125
+        },
+        {
+          "code": "A25nov605",
+          "name": "豆超耶加雪菲夏茉卡G2",
+          "unitPrice": 0.31,
+          "unit": "g",
+          "qty": 13.750000000000002,
+          "cost": 4.2625
+        },
+        {
+          "code": "C25oct28_1",
+          "name": "和季欣業濾掛內袋",
+          "unitPrice": 0.5154,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 2.5769
+        },
+        {
+          "code": "C25nov34",
+          "name": "川本濾掛外袋_自製印刷",
+          "unitPrice": 2.4237,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 12.1185
+        }
+      ]
+    },
+    {
+      "sheet": "5.2 單品咖啡豆_薇薇特南果",
+      "name": "5.13 單品咖啡豆_班奇瑪吉藝伎(卡麥祈)",
+      "category": "咖啡豆",
+      "price": 450.0,
+      "cost": 100.87,
+      "profit": 349.13,
+      "rate": 22.42,
+      "rec30": 337,
+      "rec35": 289,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A103",
+          "name": "魏爵咖啡烘焙工房咖啡生豆\n鱷魚家族 微微特南果",
+          "unitPrice": 0.295,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 91.2656
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C17",
+          "name": "聚越優品 -精臣授權B12S白色標籤紙 50x80mm",
+          "unitPrice": 1.8842,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.8842
+        },
+        {
+          "code": "OB01",
+          "name": "自製丸義LOGO貼紙",
+          "unitPrice": 0.725,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.725
+        }
+      ]
+    },
+    {
+      "sheet": "5.6 單品咖啡豆_科契爾",
+      "name": "5.6 單品咖啡豆_科契爾",
+      "category": "咖啡豆",
+      "price": 450.0,
+      "cost": 128.72,
+      "profit": 321.28,
+      "rate": 28.6,
+      "rec30": 430,
+      "rec35": 368,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A105",
+          "name": "魏爵咖啡烘焙工房咖啡生豆\n鱷魚家族 耶佳雪菲G2水洗",
+          "unitPrice": 0.385,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 119.1094
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C17",
+          "name": "聚越優品 -精臣授權B12S白色標籤紙 50x80mm",
+          "unitPrice": 1.8842,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.8842
+        },
+        {
+          "code": "OB01",
+          "name": "自製丸義LOGO貼紙",
+          "unitPrice": 0.725,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.725
+        }
+      ]
+    },
+    {
+      "sheet": "5.7 單品咖啡豆_可可精靈",
+      "name": "5.13 單品咖啡豆_班奇瑪吉藝伎(卡麥祈)",
+      "category": "咖啡豆",
+      "price": 350.0,
+      "cost": 93.14,
+      "profit": 256.86,
+      "rate": 26.61,
+      "rec30": 311,
+      "rec35": 267,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A305",
+          "name": "豐潤巴西_可可精靈",
+          "unitPrice": 0.27,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 83.5312
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C17",
+          "name": "聚越優品 -精臣授權B12S白色標籤紙 50x80mm",
+          "unitPrice": 1.8842,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 1.8842
+        },
+        {
+          "code": "OB01",
+          "name": "自製丸義LOGO貼紙",
+          "unitPrice": 0.725,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.725
+        }
+      ]
+    },
+    {
+      "sheet": "3. 西西里咖啡",
+      "name": "5.13 單品咖啡豆_班奇瑪吉藝伎(卡麥祈)",
+      "category": "現煮飲品",
+      "price": 180.0,
+      "cost": 204.6,
+      "profit": -24.6,
+      "rate": 113.67,
+      "rec30": 683,
+      "rec35": 585,
+      "alert": "偏高警示 (>38%)",
+      "itemsCount": 6,
+      "items": [
+        {
+          "code": "#REF!",
+          "name": "#REF!",
+          "unitPrice": 0.385,
+          "unit": "cc",
+          "qty": 520.0,
+          "cost": 200.2
+        },
+        {
+          "code": "#REF!",
+          "name": "#REF!",
+          "unitPrice": 0.275,
+          "unit": "只",
+          "qty": 1.0,
+          "cost": 0.275
+        },
+        {
+          "code": "魏爵咖啡烘焙工房",
+          "name": "咖啡生豆\n鱷魚家族 微微特南果",
+          "unitPrice": 0.295,
+          "unit": "個",
+          "qty": 1.0,
+          "cost": 0.295
+        },
+        {
+          "code": "魏爵咖啡烘焙工房",
+          "name": "咖啡生豆\n鱷魚家族 喜拉朵",
+          "unitPrice": 0.305,
+          "unit": "個",
+          "qty": 5.0,
+          "cost": 1.525
+        },
+        {
+          "code": "",
+          "name": "環保紙吸管",
+          "unitPrice": 1.56,
+          "unit": "支",
+          "qty": 1.0,
+          "cost": 1.56
+        },
+        {
+          "code": "",
+          "name": "檸檬",
+          "unitPrice": 0.15,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 0.75
+        }
+      ]
+    },
+    {
+      "sheet": "4.焦糖脆脆咖啡",
+      "name": "5.13 單品咖啡豆_班奇瑪吉藝伎(卡麥祈)",
+      "category": "現煮飲品",
+      "price": 180.0,
+      "cost": 204.6,
+      "profit": -24.6,
+      "rate": 113.67,
+      "rec30": 683,
+      "rec35": 585,
+      "alert": "偏高警示 (>38%)",
+      "itemsCount": 6,
+      "items": [
+        {
+          "code": "#REF!",
+          "name": "#REF!",
+          "unitPrice": 0.385,
+          "unit": "cc",
+          "qty": 520.0,
+          "cost": 200.2
+        },
+        {
+          "code": "#REF!",
+          "name": "#REF!",
+          "unitPrice": 0.275,
+          "unit": "只",
+          "qty": 1.0,
+          "cost": 0.275
+        },
+        {
+          "code": "魏爵咖啡烘焙工房",
+          "name": "咖啡生豆\n鱷魚家族 微微特南果",
+          "unitPrice": 0.295,
+          "unit": "個",
+          "qty": 1.0,
+          "cost": 0.295
+        },
+        {
+          "code": "魏爵咖啡烘焙工房",
+          "name": "咖啡生豆\n鱷魚家族 喜拉朵",
+          "unitPrice": 0.305,
+          "unit": "個",
+          "qty": 5.0,
+          "cost": 1.525
+        },
+        {
+          "code": "",
+          "name": "環保紙吸管",
+          "unitPrice": 1.56,
+          "unit": "支",
+          "qty": 1.0,
+          "cost": 1.56
+        },
+        {
+          "code": "",
+          "name": "檸檬",
+          "unitPrice": 0.15,
+          "unit": "g",
+          "qty": 5.0,
+          "cost": 0.75
+        }
+      ]
+    },
+    {
+      "sheet": "5.9 單品咖啡豆_酒香背影",
+      "name": "5.13 濾掛_班奇瑪吉藝伎(卡麥祈)",
+      "category": "咖啡豆",
+      "price": 450.0,
+      "cost": 118.99,
+      "profit": 331.01,
+      "rate": 26.44,
+      "rec30": 397,
+      "rec35": 340,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A301",
+          "name": "豐潤酒香背影",
+          "unitPrice": 0.36,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 111.375
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "5.1 單品咖啡豆_粉紅蜜桃",
+      "name": "5.1 粉紅蜜桃",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 146.84,
+      "profit": 353.16,
+      "rate": 29.37,
+      "rec30": 490,
+      "rec35": 420,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A304",
+          "name": "豐潤衣索比亞 粉紅蜜桃",
+          "unitPrice": 0.45,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 139.2188
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "AA240 腰果 (30g)",
+      "name": "腰果零嘴包",
+      "category": "陶甕腰果",
+      "price": 50.0,
+      "cost": 11.16,
+      "profit": 38.84,
+      "rate": 22.32,
+      "rec30": 38,
+      "rec35": 32,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 3,
+      "items": [
+        {
+          "code": "AA25nov201",
+          "name": "姚華WW180腰果",
+          "unitPrice": 0.3167,
+          "unit": "g",
+          "qty": 33.0,
+          "cost": 10.45
+        },
+        {
+          "code": "C02",
+          "name": "神大師烘培材料行7*12磨砂機封袋",
+          "unitPrice": 0.32,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.32
+        },
+        {
+          "code": "C25",
+          "name": "聚越優品 -精臣授權B12S白色標籤紙 30x15mm",
+          "unitPrice": 0.3891,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.3891
+        }
+      ]
+    },
+    {
+      "sheet": "3-1單品咖啡豆_芒果莊園百香蜜",
+      "name": "3-1 濾掛_芒果百香蜜",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 143.74,
+      "profit": 356.26,
+      "rate": 28.75,
+      "rec30": 480,
+      "rec35": 411,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A501",
+          "name": "聯傑哥斯大黎加芒果莊園百香蜜",
+          "unitPrice": 0.44,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 136.125
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-2 單品咖啡豆_罕貝拉低溫厭氧",
+      "name": "3-2 濾掛_古吉罕貝拉",
+      "category": "咖啡豆",
+      "price": 600.0,
+      "cost": 159.21,
+      "profit": 440.79,
+      "rate": 26.54,
+      "rec30": 531,
+      "rec35": 455,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A401",
+          "name": "雅柏低溫厭氧古吉罕貝拉",
+          "unitPrice": 0.49,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 151.5938
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-3 單品咖啡豆_班奇瑪吉藝伎",
+      "name": "3-3 濾掛_班奇瑪吉藝伎",
+      "category": "咖啡豆",
+      "price": 550.0,
+      "cost": 137.56,
+      "profit": 412.44,
+      "rate": 25.01,
+      "rec30": 459,
+      "rec35": 394,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A402",
+          "name": "雅柏班奇瑪吉藝伎",
+          "unitPrice": 0.42,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 129.9375
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-3 單品咖啡豆_班奇瑪吉藝伎 (卡麥祈)",
+      "name": "3-3 濾掛_班奇瑪吉藝伎(卡麥祈)",
+      "category": "咖啡豆",
+      "price": 550.0,
+      "cost": 149.93,
+      "profit": 400.07,
+      "rate": 27.26,
+      "rec30": 500,
+      "rec35": 429,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25sep404",
+          "name": "雅柏班奇瑪吉藝伎卡麥祈",
+          "unitPrice": 0.46,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 142.3125
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-4 單品咖啡豆_花貝果娜(水&日)",
+      "name": "3-4 濾掛_花貝果那(水&日)",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 131.37,
+      "profit": 368.63,
+      "rate": 26.27,
+      "rec30": 438,
+      "rec35": 376,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A602",
+          "name": "豆超花貝果娜(水&日)",
+          "unitPrice": 0.4,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 123.75
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-6 單品咖啡豆_阿芙蘿黛蒂藝伎",
+      "name": "3-6 濾掛_阿芙蘿黛蒂藝伎",
+      "category": "咖啡豆",
+      "price": 550.0,
+      "cost": 135.93,
+      "profit": 414.07,
+      "rate": 24.71,
+      "rec30": 454,
+      "rec35": 389,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25nov801",
+          "name": "川本衣索比亞-柯契爾 阿芙蘿黛蒂藝伎 G1",
+          "unitPrice": 0.4148,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 128.3133
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "3-7 單品咖啡豆_耶加G2 ",
+      "name": "3-7 濾掛_耶加G2",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 133.21,
+      "profit": 366.79,
+      "rate": 26.64,
+      "rec30": 445,
+      "rec35": 381,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A26jan307",
+          "name": "豐潤耶加雪夫G2水洗",
+          "unitPrice": 0.3552,
+          "unit": "g",
+          "qty": 353.5714285714286,
+          "cost": 125.5886
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    },
+    {
+      "sheet": "4-2 單品咖啡豆_灰象",
+      "name": "4-2 濾掛_灰象",
+      "category": "咖啡豆",
+      "price": 500.0,
+      "cost": 100.43,
+      "profit": 399.57,
+      "rate": 20.09,
+      "rec30": 335,
+      "rec35": 287,
+      "alert": "健康 (<=30%)",
+      "itemsCount": 4,
+      "items": [
+        {
+          "code": "A25oct703",
+          "name": "宸嶧肯亞 灰象 水洗",
+          "unitPrice": 0.3,
+          "unit": "g",
+          "qty": 309.375,
+          "cost": 92.8125
+        },
+        {
+          "code": "C12",
+          "name": "swaggypi半磅 方底 立袋 1/2磅 250g 淺灰/棕/軍綠",
+          "unitPrice": 7.0,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 7.0
+        },
+        {
+          "code": "C29",
+          "name": "金好購物(蝦皮)80*50*960張",
+          "unitPrice": 0.1187,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.1187
+        },
+        {
+          "code": "OB02",
+          "name": "自製丸義LOGO貼紙_20250327",
+          "unitPrice": 0.5,
+          "unit": "g",
+          "qty": 1.0,
+          "cost": 0.5
+        }
+      ]
+    }
+  ],
+  "ingredientsCount": 69
+}

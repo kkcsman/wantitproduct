@@ -5017,6 +5017,11 @@
     window.importCSV = (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      const mergeMode = confirm(
+        '請選擇 CSV 匯入方式：\n\n' +
+        '【確定】合併模式：依 ID 新增或更新資料，保留原本未出現在檔案中的項目（推薦）。\n' +
+        '【取消】完全覆蓋：清空現有食材、配方與組合，改用檔案內容。'
+      );
       const reader = new FileReader();
       reader.onload = () => {
         try {
@@ -5030,15 +5035,19 @@
             const cols = parseCSVLine(lines[i]);
             const type = (cols[0] || '').trim();
             if (type === '食材') {
+              const packPrice = Number(cols[6]) || 0;
+              const packQty = Number(cols[7]) || 1;
               ingredients.push({
                 id: cols[1] || ('ing_' + Date.now() + '_' + i),
                 name: cols[2] || '',
                 supplier: cols[3] || '',
                 purchaseDate: cols[4] || '',
                 category: cols[5] || '其他',
-                packPrice: Number(cols[6]) || 0,
-                packQty: Number(cols[7]) || 1,
-                unit: cols[8] || 'g'
+                packPrice,
+                packQty,
+                unit: cols[8] || 'g',
+                unitPrice: packQty > 0 ? packPrice / packQty : 0,
+                isZeroCost: packPrice <= 0
               });
             } else if (type === '商品') {
               let items = [];
@@ -5064,13 +5073,36 @@
               });
             }
           }
-          if (ingredients.length || recipes.length || bundles.length) {
+          if (!ingredients.length && !recipes.length && !bundles.length) {
+            alert('找不到有效的「食材」、「商品」或「組合」資料列。');
+            return;
+          }
+
+          const mergeById = (existing = [], incoming = []) => {
+            if (!incoming.length) return existing;
+            const map = new Map(existing.map(x => [x.id, x]));
+            incoming.forEach(item => map.set(item.id, item));
+            return Array.from(map.values());
+          };
+
+          if (mergeMode) {
+            state.data = {
+              ingredients: mergeById(state.data.ingredients, ingredients),
+              recipes: mergeById(state.data.recipes, recipes),
+              bundles: mergeById(state.data.bundles, bundles)
+            };
+            saveCloud();
+            renderAll();
+            alert(
+              `CSV 合併匯入完成！\n` +
+              `本次處理：食材 ${ingredients.length} 筆、商品 ${recipes.length} 筆、組合 ${bundles.length} 筆。\n` +
+              `目前總計：食材 ${state.data.ingredients.length} 筆、商品 ${state.data.recipes.length} 筆、組合 ${state.data.bundles.length} 筆。`
+            );
+          } else {
             state.data = { ingredients, recipes, bundles };
             saveCloud();
             renderAll();
-            alert(`CSV 匯入成功！共 ${ingredients.length} 筆食材、${recipes.length} 筆商品、${bundles.length} 筆組合。`);
-          } else {
-            alert('找不到有效的「食材」或「商品」資料列。');
+            alert(`CSV 覆蓋匯入完成！共 ${ingredients.length} 筆食材、${recipes.length} 筆商品、${bundles.length} 筆組合。`);
           }
         } catch (err) {
           console.error(err);

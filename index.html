@@ -30,29 +30,61 @@
     }
   </script>
   <style>
+    :root {
+      --bg-canvas: #F5F2EC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FAF8F5;
+      --border-hairline: #E6DFD5;
+      --ink-primary: #1F1916;
+      --ink-secondary: #6B5F57;
+      --brand-coffee: #4A3428;
+      --brand-gold: #B6895B;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background-color: #F7F4EF;
-      color: #2E241E;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      letter-spacing: -0.005em;
     }
     .card {
-      background: #FFFFFF;
-      border: 1px solid #E6DDD3;
-      border-radius: 1rem;
-      box-shadow: 0 2px 10px rgba(74, 52, 40, 0.04);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 1.125rem;
+      box-shadow: 0 1px 2px rgba(31, 25, 22, 0.04), 0 8px 24px -12px rgba(74, 52, 40, 0.08);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      border-color: #D7CCC0;
+    }
+    .tab-btn {
+      position: relative;
+      border: 1px solid transparent;
     }
     .tab-btn.active {
-      background-color: #4A3428;
+      background-color: var(--brand-coffee);
       color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(74, 52, 40, 0.2);
+      box-shadow: 0 4px 12px -4px rgba(74, 52, 40, 0.35);
     }
     .pill-btn.active {
-      background-color: #4A3428;
+      background-color: var(--brand-coffee);
       color: #FFFFFF;
-      border-color: #4A3428;
+      border-color: var(--brand-coffee);
+    }
+    .soft-panel {
+      background: linear-gradient(180deg, #FCFBF9 0%, #F7F3ED 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0.95rem;
+    }
+    .stat-num {
+      font-variant-numeric: tabular-nums;
     }
     input[type="range"] {
-      accent-color: #4A3428;
+      accent-color: var(--brand-coffee);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--brand-coffee);
+      box-shadow: 0 0 0 3px rgba(74, 52, 40, 0.1);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #D4C8BC; border-radius: 999px; }
@@ -111,16 +143,19 @@
   <!-- Main App -->
   <div id="appShell" class="hidden flex-1 flex flex-col">
     <!-- Top POS-style Header -->
-    <header class="bg-white border-b border-borderWarm sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-coffee text-white flex items-center justify-center font-bold text-sm">丸</div>
+    <header class="bg-white/95 backdrop-blur border-b border-borderWarm sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-coffee text-white flex items-center justify-center font-bold text-base shadow-sm ring-1 ring-coffee/10">丸</div>
           <div>
-            <div class="font-bold text-coffee text-base leading-tight">丸義咖啡｜商品成本分析系統</div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-coffee text-base sm:text-lg leading-tight tracking-tight">丸義咖啡｜商品成本分析系統</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gold-soft text-coffee border border-borderWarm">WANTIT WORKSPACE</span>
+            </div>
             <div class="flex items-center gap-2 text-xs text-stone-500 mt-0.5">
               <span id="userEmailBadge" class="truncate max-w-[180px]">未登入</span>
               <span>•</span>
-              <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-coffee-soft text-coffee font-medium">
+              <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-coffee-soft text-coffee font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 初始化中
               </span>
             </div>
@@ -4330,10 +4365,22 @@
       const highRisk = calcs.filter(c => c.discountedCostRate > 38).length;
 
       document.getElementById('kpiCards').innerHTML = `
-        <div class="card p-4"><div class="text-xs text-stone-500">登錄食材數</div><div class="text-2xl font-bold text-coffee mt-1">${state.data.ingredients.length}</div></div>
-        <div class="card p-4"><div class="text-xs text-stone-500">商品配方數</div><div class="text-2xl font-bold text-coffee mt-1">${recipes.length}</div></div>
-        <div class="card p-4"><div class="text-xs text-stone-500">折後平均成本率</div><div class="text-2xl font-bold text-coffee mt-1">${avgCostRate.toFixed(1)}%</div></div>
-        <div class="card p-4"><div class="text-xs text-stone-500">折後平均毛利 / 警示</div><div class="text-2xl font-bold ${highRisk ? 'text-red-600' : 'text-emerald-600'} mt-1">$${avgDiscountedProfit.toFixed(1)} <span class="text-xs font-semibold">(${highRisk} 偏高)</span></div></div>
+        <div class="card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-stone-500"><span>登錄食材數</span><span class="px-2 py-0.5 rounded-md bg-coffee-soft text-coffee font-medium">主檔</span></div>
+          <div class="text-3xl font-bold text-coffee mt-2 stat-num">${state.data.ingredients.length}</div>
+        </div>
+        <div class="card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-stone-500"><span>商品配方數</span><span class="px-2 py-0.5 rounded-md bg-coffee-soft text-coffee font-medium">SKU</span></div>
+          <div class="text-3xl font-bold text-coffee mt-2 stat-num">${recipes.length}</div>
+        </div>
+        <div class="card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-stone-500"><span>折後平均成本率</span><span class="px-2 py-0.5 rounded-md bg-gold-soft text-coffee font-medium">${disc === 100 ? '原價' : disc + '%'}</span></div>
+          <div class="text-3xl font-bold text-coffee mt-2 stat-num">${avgCostRate.toFixed(1)}%</div>
+        </div>
+        <div class="card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-stone-500"><span>折後平均毛利 / 警示</span><span class="px-2 py-0.5 rounded-md ${highRisk ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'} font-medium">${highRisk} 偏高</span></div>
+          <div class="text-3xl font-bold ${highRisk ? 'text-red-600' : 'text-emerald-700'} mt-2 stat-num">$${avgDiscountedProfit.toFixed(1)}</div>
+        </div>
       `;
 
       document.getElementById('dashboardTableBody').innerHTML = calcs.map(({ r, totalCost, profit, origPrice, discountedPrice, discountedProfit, discountedCostRate }) => {

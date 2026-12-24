@@ -31,14 +31,14 @@
   </script>
   <style>
     :root {
-      --bg-canvas: #F5F2EC;
+      --bg-canvas: #F4F6F4;
       --bg-card: #FFFFFF;
-      --bg-subtle: #FAF8F5;
-      --border-hairline: #E6DFD5;
-      --ink-primary: #1F1916;
-      --ink-secondary: #6B5F57;
-      --brand-coffee: #4A3428;
-      --brand-gold: #B6895B;
+      --bg-subtle: #F7F9F7;
+      --border-hairline: #DCE3DD;
+      --ink-primary: #18231D;
+      --ink-secondary: #5B6B62;
+      --brand-coffee: #233B2C;
+      --brand-gold: #C8B48C;
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -86,6 +86,28 @@
       border-color: var(--brand-coffee);
       box-shadow: 0 0 0 3px rgba(74, 52, 40, 0.1);
     }
+
+    .forest-hero {
+      background: linear-gradient(160deg, #253E30 0%, #1C3126 100%);
+      border-radius: 1.5rem;
+      box-shadow: 0 18px 40px -18px rgba(20, 38, 28, 0.45);
+    }
+    .launcher-tile {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 1rem;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .launcher-tile:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+    .launcher-tile.active {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(226, 206, 166, 0.75);
+      box-shadow: 0 0 0 1px rgba(226, 206, 166, 0.35);
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #D4C8BC; border-radius: 999px; }
   </style>
@@ -143,52 +165,77 @@
   <!-- Main App -->
   <div id="appShell" class="hidden flex-1 flex flex-col">
     <!-- Top POS-style Header -->
-    <header class="bg-white/95 backdrop-blur border-b border-borderWarm sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 rounded-2xl bg-coffee text-white flex items-center justify-center font-bold text-base shadow-sm ring-1 ring-coffee/10">丸</div>
+    <header class="pt-4 px-4 max-w-7xl w-full mx-auto">
+      <div class="forest-hero p-6 sm:p-8 text-white space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-5">
           <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-coffee text-base sm:text-lg leading-tight tracking-tight">丸義咖啡｜商品成本分析系統</span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gold-soft text-coffee border border-borderWarm">WANTIT WORKSPACE</span>
-            </div>
-            <div class="flex items-center gap-2 text-xs text-stone-500 mt-0.5">
-              <span id="userEmailBadge" class="truncate max-w-[180px]">未登入</span>
-              <span>•</span>
-              <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-coffee-soft text-coffee font-medium">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 初始化中
-              </span>
+            <div class="text-xs tracking-[0.2em] uppercase text-[#C8B48C] font-medium">WANTIT COFFEE · V3.2</div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">丸義咖啡</h1>
+            <p class="text-base sm:text-lg text-white/90 font-medium mt-0.5">智慧成本與定價管理系統</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 relative">
+            <span id="userEmailBadge" class="text-xs text-white/75 px-2.5 py-1 rounded-full bg-white/10 truncate max-w-[180px]">未登入</span>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-white text-xs font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> 初始化中
+            </span>
+            <button onclick="syncNow()" class="px-3 py-1.5 rounded-lg bg-[#C8B48C] text-[#18231D] text-xs font-bold hover:bg-[#D7C6A2] transition">同步</button>
+            <label class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-medium hover:bg-white/20 transition cursor-pointer">
+              匯入 CSV
+              <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
+            </label>
+            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-medium hover:bg-white/20 transition">匯出 CSV</button>
+            <div class="relative">
+              <button type="button" onclick="toggleMoreMenu()" class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-medium hover:bg-white/20 transition">更多 ▾</button>
+              <div id="moreMenuDropdown" class="hidden absolute right-0 mt-1.5 w-44 rounded-xl bg-white text-[#18231D] border border-borderWarm shadow-xl py-1.5 z-40 text-xs">
+                <button type="button" onclick="closeMoreMenu(); openAuditModal();" class="w-full text-left px-3.5 py-2 hover:bg-coffee-soft">異動紀錄</button>
+                <button type="button" onclick="closeMoreMenu(); openCloudModal();" class="w-full text-left px-3.5 py-2 hover:bg-coffee-soft">雲端設定 / 規則</button>
+                <button type="button" onclick="closeMoreMenu(); resetSampleData();" class="w-full text-left px-3.5 py-2 text-stone-600 hover:bg-stone-100">重設範例資料</button>
+                <div class="my-1 border-t border-borderWarm"></div>
+                <button type="button" onclick="closeMoreMenu(); handleSignOut();" class="w-full text-left px-3.5 py-2 text-red-600 hover:bg-red-50 font-semibold">登出</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap relative">
-          <button onclick="syncNow()" class="px-3 py-1.5 rounded-lg bg-coffee text-white text-xs font-semibold hover:bg-coffee-dark transition">同步</button>
-          <label class="px-3 py-1.5 rounded-lg border border-borderWarm bg-white text-xs font-medium text-coffee hover:bg-coffee-soft transition cursor-pointer">
-            匯入 CSV
-            <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
-          </label>
-          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg border border-borderWarm bg-white text-xs font-medium text-coffee hover:bg-coffee-soft transition">匯出 CSV</button>
-          <div class="relative">
-            <button type="button" onclick="toggleMoreMenu()" class="px-3 py-1.5 rounded-lg border border-borderWarm bg-white text-xs font-medium text-coffee hover:bg-coffee-soft transition">更多 ▾</button>
-            <div id="moreMenuDropdown" class="hidden absolute right-0 mt-1.5 w-44 rounded-xl bg-white border border-borderWarm shadow-lg py-1.5 z-40 text-xs">
-              <button type="button" onclick="closeMoreMenu(); openAuditModal();" class="w-full text-left px-3.5 py-2 text-coffee hover:bg-coffee-soft">異動紀錄</button>
-              <button type="button" onclick="closeMoreMenu(); openCloudModal();" class="w-full text-left px-3.5 py-2 text-coffee hover:bg-coffee-soft">雲端設定 / 規則</button>
-              <button type="button" onclick="closeMoreMenu(); resetSampleData();" class="w-full text-left px-3.5 py-2 text-stone-600 hover:bg-stone-100">重設範例資料</button>
-              <div class="my-1 border-t border-borderWarm"></div>
-              <button type="button" onclick="closeMoreMenu(); handleSignOut();" class="w-full text-left px-3.5 py-2 text-red-600 hover:bg-red-50 font-semibold">登出</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Navigation Pills -->
-      <div class="max-w-7xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
-        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">總覽儀表板</button>
-        <button data-tab="ingredients" onclick="switchTab('ingredients')" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">食材成本管理</button>
-        <button data-tab="recipes" onclick="switchTab('recipes')" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">商品配方設定</button>
-        <button data-tab="bundles" onclick="switchTab('bundles')" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">商品組合設定</button>
-        <button data-tab="pricing" onclick="switchTab('pricing')" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-coffee bg-coffee-soft whitespace-nowrap transition">定價與損益分析</button>
+        <!-- 3x3 Tile Launcher matching reference image -->
+        <nav class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4" aria-label="主功能導覽">
+          <button type="button" data-tab="dashboard" onclick="switchLauncherTab('dashboard', 'all')" class="tab-btn launcher-tile active py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>商品總覽</span>
+          </button>
+          <button type="button" data-tab="recipes-beans" onclick="switchLauncherTab('recipes', '咖啡豆')" class="tab-btn launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c4.5 0 8 3.6 8 9s-3.5 9-8 9-8-3.6-8-9 3.5-9 8-9z"/><path d="M12 3c-2.2 3-2.2 6 0 9s2.2 6 0 9"/></svg>
+            <span>熟豆管理</span>
+          </button>
+          <button type="button" data-tab="recipes-drip" onclick="switchLauncherTab('recipes', '濾掛')" class="tab-btn launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+            <span>濾掛管理</span>
+          </button>
+          <button type="button" data-tab="recipes-drinks" onclick="switchLauncherTab('recipes', '現煮飲品')" class="tab-btn launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8z"/><path d="M17 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 4v2M12 3v3M15 4v2"/></svg>
+            <span>飲品管理</span>
+          </button>
+          <button type="button" data-tab="bundles" onclick="switchLauncherTab('bundles', 'all')" class="tab-btn launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-1.8-3-5-3-5-1s2.5 2 5 1zm0 0c1.8-3 5-3 5-1s-2.5 2-5 1z"/></svg>
+            <span>禮盒管理</span>
+          </button>
+          <button type="button" data-tab="recipes-other" onclick="switchLauncherTab('recipes', '其他')" class="tab-btn launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l6 3.5v7L12 17l-6-3.5v-7L12 3z"/><path d="M6 13.5l-3 1.8v4.2l6 3.5 3-1.7"/><path d="M18 13.5l3 1.8v4.2l-6 3.5-3-1.7"/></svg>
+            <span>其他商品</span>
+          </button>
+          <button type="button" data-tab="ingredients" onclick="switchLauncherTab('ingredients', 'all')" class="tab-btn launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+            <span>原物料管理</span>
+          </button>
+          <button type="button" data-tab="audit" onclick="openAuditModal()" class="launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span>成本異動</span>
+          </button>
+          <button type="button" data-tab="pricing" onclick="switchLauncherTab('pricing', 'all')" class="tab-btn launcher-tile py-5 px-4 flex flex-col items-center justify-center gap-2 text-sm font-medium">
+            <svg class="w-6 h-6 text-[#D8C6A2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>
+            <span>促銷試算</span>
+          </button>
+        </nav>
       </div>
     </header>
 
@@ -5186,6 +5233,36 @@
         menu.classList.add('hidden');
       }
     });
+
+
+    window.switchLauncherTab = (tab, subFilter = 'all') => {
+      switchTab(tab);
+      document.querySelectorAll('.forest-hero .tab-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'recipes') {
+        const qInp = document.getElementById('recSearch');
+        const catSel = document.getElementById('recCategoryFilter');
+        if (subFilter === '濾掛') {
+          if (qInp) qInp.value = '濾掛';
+          if (catSel) catSel.value = '全部';
+          document.querySelector('[data-tab="recipes-drip"]')?.classList.add('active');
+        } else if (subFilter === '咖啡豆') {
+          if (qInp) qInp.value = '';
+          if (catSel) catSel.value = '咖啡豆';
+          document.querySelector('[data-tab="recipes-beans"]')?.classList.add('active');
+        } else if (subFilter === '現煮飲品') {
+          if (qInp) qInp.value = '';
+          if (catSel) catSel.value = '現煮飲品';
+          document.querySelector('[data-tab="recipes-drinks"]')?.classList.add('active');
+        } else {
+          if (qInp) qInp.value = '';
+          if (catSel) catSel.value = '其他';
+          document.querySelector('[data-tab="recipes-other"]')?.classList.add('active');
+        }
+        renderRecipes();
+      } else {
+        document.querySelector(`.forest-hero [data-tab="${tab}"]`)?.classList.add('active');
+      }
+    };
 
     // Cloud Modal & Backup
     window.openCloudModal = () => {

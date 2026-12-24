@@ -485,7 +485,6 @@
                 <option value="recipes">僅單品配方</option>
                 <option value="bundles">僅商品組合</option>
               </select>
-              <select id="pricingProductSelect" onchange="selectPricingProduct()" class="px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white min-w-[200px]"></select>
             </div>
           </div>
 
@@ -5079,7 +5078,8 @@
     };
 
     window.selectPricingProduct = () => {
-      const uid = document.getElementById('pricingProductSelect').value;
+      const selEl = document.getElementById('pricingProductSelect');
+      const uid = selEl ? selEl.value : '';
       const item = getPricingItems().find(x => x.uid === uid);
       if (item) document.getElementById('simPrice').value = item.price;
       renderPricingSim();

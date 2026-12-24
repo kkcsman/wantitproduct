@@ -219,6 +219,16 @@
       <section id="tab-dashboard" class="space-y-6">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="kpiCards"></div>
 
+        <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-coffee">成本排行類別篩選</h3>
+            <span id="rankCategoryCount" class="text-xs text-stone-500"></span>
+          </div>
+          <select id="rankCategorySelect" onchange="setRankCategory(this.value)" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white text-coffee font-medium">
+            <option value="全部">全部類別</option>
+          </select>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="card p-5">
             <div class="flex items-center justify-between mb-3">
@@ -477,38 +487,31 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-coffee">系列促銷優惠試算</h2>
-              <div id="pricingCategoryPills" class="flex flex-wrap gap-1.5 mt-2"></div>
+              <p class="text-xs text-stone-500 mt-0.5">以單一商品系列為單位試算活動營收、總成本、毛利與成本率</p>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <select id="pricingSourceFilter" onchange="onPricingFilterChange()" class="px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white">
-                <option value="all">全部項目（單品＋組合）</option>
-                <option value="recipes">僅單品配方</option>
-                <option value="bundles">僅商品組合</option>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="promoSeriesSelect" onchange="renderPromoCampaignCalc()" class="px-3 py-2 rounded-xl border border-borderWarm bg-white text-coffee font-medium">
+                <option value="咖啡豆">咖啡豆系列（豆子類別）</option>
+                <option value="現煮飲品">現煮飲品系列</option>
+                <option value="陶甕腰果">陶甕腰果系列</option>
+                <option value="禮盒組合">禮盒組合系列</option>
               </select>
+              <button type="button" onclick="setPromoMode('none')" class="pill-btn px-3 py-1.5 rounded-xl border border-borderWarm promo-mode-btn" data-mode="none">原價</button>
+              <button type="button" onclick="setPromoMode('b2g1')" class="pill-btn active px-3 py-1.5 rounded-xl border border-borderWarm promo-mode-btn" data-mode="b2g1">買二送一</button>
+              <button type="button" onclick="setPromoMode('b3g1')" class="pill-btn px-3 py-1.5 rounded-xl border border-borderWarm promo-mode-btn" data-mode="b3g1">買三送一</button>
+              <button type="button" onclick="setPromoMode('second_disc')" class="pill-btn px-3 py-1.5 rounded-xl border border-borderWarm promo-mode-btn" data-mode="second_disc">第二件幾折</button>
             </div>
           </div>
 
-          <div class="soft-panel p-4 space-y-3 mt-2">
+          <div class="soft-panel p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-coffee mr-1">系列促銷活動試算：</span>
-                <select id="promoSeriesSelect" onchange="renderPromoCampaignCalc()" class="px-2.5 py-1 rounded-lg border border-borderWarm bg-white text-coffee font-medium">
-                  <option value="咖啡豆">咖啡豆系列（豆子類別）</option>
-                  <option value="現煮飲品">現煮飲品系列</option>
-                  <option value="陶甕腰果">陶甕腰果系列</option>
-                  <option value="禮盒組合">禮盒組合系列</option>
-                </select>
-                <button type="button" onclick="setPromoMode('none')" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="none">原價</button>
-                <button type="button" onclick="setPromoMode('b2g1')" class="pill-btn active px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="b2g1">買二送一</button>
-                <button type="button" onclick="setPromoMode('b3g1')" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="b3g1">買三送一</button>
-                <button type="button" onclick="setPromoMode('second_disc')" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="second_disc">第二件幾折</button>
-              </div>
               <div id="promoModeBadge" class="font-semibold text-coffee bg-gold-soft px-3 py-1 rounded-full border border-borderWarm">咖啡豆 · 買二送一</div>
+              <div id="promoCampaignSummary" class="px-3 py-1 rounded-lg bg-white border border-borderWarm text-coffee font-medium"></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-end">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <label class="block text-stone-500 mb-1">第二件折數（僅「第二件幾折」生效）</label>
-                <select id="promoSecondRate" onchange="renderPromoCampaignCalc()" class="w-full px-3 py-1.5 rounded-lg border border-borderWarm bg-white">
+                <select id="promoSecondRate" onchange="renderPromoCampaignCalc()" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-white">
                   <option value="0.5">第二件 5 折</option>
                   <option value="0.6">第二件 6 折</option>
                   <option value="0.7">第二件 7 折</option>
@@ -518,21 +521,21 @@
               </div>
               <div>
                 <label class="block text-stone-500 mb-1">試算購買組數／單量</label>
-                <input id="promoUnits" type="number" min="1" step="1" value="1" oninput="renderPromoCampaignCalc()" class="w-full px-3 py-1.5 rounded-lg border border-borderWarm bg-white font-mono" />
+                <input id="promoUnits" type="number" min="1" step="1" value="1" oninput="renderPromoCampaignCalc()" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-white font-mono" />
               </div>
-              <div id="promoCampaignSummary" class="p-2.5 rounded-lg bg-white border border-borderWarm text-coffee font-medium"></div>
             </div>
-            <div class="overflow-x-auto max-h-60 overflow-y-auto border border-borderWarm/80 rounded-lg bg-white">
+
+            <div class="overflow-x-auto max-h-72 overflow-y-auto border border-borderWarm/80 rounded-xl bg-white">
               <table class="w-full text-xs text-left">
                 <thead class="bg-coffee-soft/70 text-coffee sticky top-0">
                   <tr>
-                    <th class="py-2 px-3">系列品項</th>
-                    <th class="py-2 px-3 text-right">單件成本</th>
-                    <th class="py-2 px-3 text-right">單件原價</th>
-                    <th class="py-2 px-3 text-right">活動總營收</th>
-                    <th class="py-2 px-3 text-right">活動總成本</th>
-                    <th class="py-2 px-3 text-right">活動毛利</th>
-                    <th class="py-2 px-3 text-right">活動成本率</th>
+                    <th class="py-2.5 px-3">系列品項</th>
+                    <th class="py-2.5 px-3 text-right">單件成本</th>
+                    <th class="py-2.5 px-3 text-right">單件原價</th>
+                    <th class="py-2.5 px-3 text-right">活動總營收</th>
+                    <th class="py-2.5 px-3 text-right">活動總成本</th>
+                    <th class="py-2.5 px-3 text-right">活動毛利</th>
+                    <th class="py-2.5 px-3 text-right">活動成本率</th>
                   </tr>
                 </thead>
                 <tbody id="promoSeriesTableBody" class="divide-y divide-borderWarm/50"></tbody>
@@ -540,40 +543,9 @@
             </div>
           </div>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="pricingCategorySummary"></div>
-
-        <div class="card p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-bold text-coffee">商品建議售價與損益矩陣（依目標成本率反推）</h3>
-            <span id="pricingMatrixCount" class="text-xs text-stone-500"></span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead>
-                <tr class="border-b border-borderWarm text-xs text-stone-500">
-                  <th class="py-2 pr-3">類別</th>
-                  <th class="py-2 px-3">商品 / 組合名稱</th>
-                  <th class="py-2 px-3 text-right">總成本</th>
-                  <th class="py-2 px-3 text-right">原價</th>
-                  <th class="py-2 px-3 text-right">折後價</th>
-                  <th class="py-2 px-3 text-right">折後成本率</th>
-                  <th class="py-2 px-3 text-right">25% 建議價</th>
-                  <th class="py-2 px-3 text-right">30% 建議價</th>
-                  <th class="py-2 px-3 text-right">35% 建議價</th>
-                  <th class="py-2 px-3 text-right">40% 建議價</th>
-                  <th class="py-2 pl-3 text-center">定價警示</th>
-                </tr>
-              </thead>
-              <tbody id="pricingMatrixBody" class="divide-y divide-borderWarm/60"></tbody>
-            </table>
-          </div>
-        </div>
       </section>
-    </main>
-  </div>
 
-  <!-- Recipe History & Cost Trend Modal -->
+      <!-- Recipe History & Cost Trend Modal -->
   <div id="recipeHistoryModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
     <div class="card w-full max-w-4xl max-h-[90vh] flex flex-col p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderWarm pb-3">
@@ -4191,6 +4163,7 @@
       pricingCategory: '全部',
       pricingSource: 'all',
       dashboardDiscount: 100,
+      rankCategory: '全部',
       authMode: 'login'
     };
 
@@ -4444,6 +4417,11 @@
       renderDashboard();
     };
 
+    window.setRankCategory = (cat) => {
+      state.rankCategory = cat || '全部';
+      renderDashboard();
+    };
+
     function renderDashboard() {
       const disc = Number(state.dashboardDiscount ?? 100);
       document.querySelectorAll('.dash-disc-btn').forEach(btn => {
@@ -4510,9 +4488,22 @@
           </tr>`;
       }).join('') || '<tr><td colspan="9" class="py-6 text-center text-stone-400">尚未建立商品配方</td></tr>';
 
-      const sortedByCost = [...calcs].sort((a, b) => b.totalCost - a.totalCost);
+      const rankSel = document.getElementById('rankCategorySelect');
+      const cats = ['全部', ...new Set(calcs.map(c => (c.r.category || '未分類').trim()))];
+      if (!cats.includes(state.rankCategory)) state.rankCategory = '全部';
+      if (rankSel) {
+        rankSel.innerHTML = cats.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+        rankSel.value = state.rankCategory;
+      }
+      const rankPool = state.rankCategory === '全部'
+        ? calcs
+        : calcs.filter(c => (c.r.category || '未分類').trim() === state.rankCategory);
+      const rankCountEl = document.getElementById('rankCategoryCount');
+      if (rankCountEl) rankCountEl.textContent = `(${state.rankCategory} · ${rankPool.length} 款)`;
+
+      const sortedByCost = [...rankPool].sort((a, b) => b.totalCost - a.totalCost);
       const top5High = sortedByCost.slice(0, 5);
-      const top5Low = [...calcs].sort((a, b) => a.totalCost - b.totalCost).slice(0, 5);
+      const top5Low = [...rankPool].sort((a, b) => a.totalCost - b.totalCost).slice(0, 5);
       const renderRankRows = (arr, isHigh) => arr.map((item, idx) => `
         <div class="py-2 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -5001,88 +4992,6 @@
     };
 
     window.renderPricing = () => {
-      const sourceSel = document.getElementById('pricingSourceFilter');
-      if (sourceSel) sourceSel.value = state.pricingSource;
-
-      const allItems = getPricingItems();
-      const categories = ['全部', ...new Set(allItems.map(x => x.category))];
-      if (!categories.includes(state.pricingCategory)) state.pricingCategory = '全部';
-
-      const pillsEl = document.getElementById('pricingCategoryPills');
-      if (pillsEl) {
-        pillsEl.innerHTML = categories.map(cat => {
-          const count = cat === '全部' ? allItems.length : allItems.filter(x => x.category === cat).length;
-          const safeArg = encodeURIComponent(cat);
-          return `<button type="button" onclick="setPricingCategory(decodeURIComponent('${safeArg}'))" class="pill-btn ${state.pricingCategory === cat ? 'active' : ''} px-3 py-1 rounded-full border border-borderWarm text-xs font-medium transition">${cat} (${count})</button>`;
-        }).join('');
-      }
-
-      const filtered = state.pricingCategory === '全部'
-        ? allItems
-        : allItems.filter(x => x.category === state.pricingCategory);
-
-      const sel = document.getElementById('pricingProductSelect');
-      const prev = sel.value;
-      sel.innerHTML = filtered.map(x => `<option value="${x.uid}">[${x.source}] ${x.name}</option>`).join('') || '<option value="">此類別無項目</option>';
-      if (prev && filtered.some(x => x.uid === prev)) sel.value = prev;
-      selectPricingProduct();
-
-      // Category summary cards
-      const summaryEl = document.getElementById('pricingCategorySummary');
-      if (summaryEl) {
-        const grouped = {};
-        allItems.forEach(x => {
-          if (!grouped[x.category]) grouped[x.category] = [];
-          grouped[x.category].push(x);
-        });
-        summaryEl.innerHTML = Object.entries(grouped).map(([cat, arr]) => {
-          const avgRate = arr.reduce((s, x) => s + x.costRate, 0) / arr.length;
-          const avgProfit = arr.reduce((s, x) => s + x.profit, 0) / arr.length;
-          const activeClass = state.pricingCategory === cat ? 'ring-2 ring-coffee' : '';
-          return `
-            <button type="button" onclick="setPricingCategory('${cat}')" class="card p-4 text-left hover:bg-coffee-soft/40 transition ${activeClass}">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-coffee">${cat}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-coffee-soft text-coffee">${arr.length} 項</span>
-              </div>
-              <div class="mt-2 flex items-baseline justify-between text-xs text-stone-600">
-                <span>平均成本率：<strong class="${avgRate > 38 ? 'text-red-600' : 'text-coffee'}">${avgRate.toFixed(1)}%</strong></span>
-                <span>平均毛利：<strong class="text-emerald-700">$${avgProfit.toFixed(1)}</strong></span>
-              </div>
-            </button>`;
-        }).join('');
-      }
-
-      const countEl = document.getElementById('pricingMatrixCount');
-      if (countEl) countEl.textContent = `顯示類別：${state.pricingCategory}（共 ${filtered.length} 項）`;
-
-      const disc = Number(document.getElementById('simDiscount')?.value ?? 100);
-      document.getElementById('pricingMatrixBody').innerHTML = filtered.map(x => {
-        const dp = x.price * (disc / 100);
-        const dRate = dp > 0 ? (x.totalCost / dp) * 100 : 0;
-        return `
-        <tr>
-          <td class="py-2 pr-3 text-stone-500 text-xs">${x.category}</td>
-          <td class="py-2 px-3 font-medium text-coffee">${x.name} <span class="text-[11px] text-stone-400">(${x.source})</span></td>
-          <td class="py-2 px-3 text-right">$${x.totalCost.toFixed(1)}</td>
-          <td class="py-2 px-3 text-right text-stone-500">$${fmt(x.price)}</td>
-          <td class="py-2 px-3 text-right font-semibold text-coffee">$${dp.toFixed(1)}</td>
-          <td class="py-2 px-3 text-right ${dRate > 38 ? 'text-red-600 font-semibold' : ''}">${dRate.toFixed(1)}%</td>
-          <td class="py-2 px-3 text-right">$${Math.ceil(x.totalCost / 0.25)}</td>
-          <td class="py-2 px-3 text-right text-coffee font-semibold">$${Math.ceil(x.totalCost / 0.30)}</td>
-          <td class="py-2 px-3 text-right">$${Math.ceil(x.totalCost / 0.35)}</td>
-          <td class="py-2 px-3 text-right">$${Math.ceil(x.totalCost / 0.40)}</td>
-          <td class="py-2 pl-3 text-center">${dRate > 38 ? '<span class="px-2 py-0.5 rounded-full text-xs bg-red-50 text-red-700 border border-red-200">警示</span>' : (dRate > 30 ? '<span class="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700 border border-amber-200">留意</span>' : '<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 border border-emerald-200">健康</span>')}</td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="10" class="py-6 text-center text-stone-400">此類別尚無商品或組合</td></tr>';
-    };
-
-    window.selectPricingProduct = () => {
-      const selEl = document.getElementById('pricingProductSelect');
-      const uid = selEl ? selEl.value : '';
-      const item = getPricingItems().find(x => x.uid === uid);
-      if (item) document.getElementById('simPrice').value = item.price;
-      renderPricingSim();
       renderPromoCampaignCalc();
     };
 

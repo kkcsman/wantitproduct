@@ -587,6 +587,35 @@
     </main>
   </div>
 
+  <!-- Recipe History & Cost Trend Modal -->
+  <div id="recipeHistoryModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="card w-full max-w-4xl max-h-[90vh] flex flex-col p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderWarm pb-3">
+        <div>
+          <h3 id="recHistTitle" class="text-base font-bold text-coffee">配方與成本走勢</h3>
+          <p id="recHistSubtitle" class="text-xs text-stone-500">記錄當前成本快照、歷史配方結構與成本率變化</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="snapshotCurrentRecipe()" class="px-3 py-1.5 rounded-lg bg-coffee text-white text-xs font-semibold hover:bg-coffee-dark transition">+ 存為目前快照</button>
+          <button onclick="closeRecipeHistoryModal()" class="text-stone-400 hover:text-coffee text-lg font-bold px-1">&times;</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="soft-panel p-4">
+          <div class="text-xs font-bold text-coffee mb-2">成本與售價走勢 (NT$)</div>
+          <div class="h-52"><canvas id="recipeCostTrendChart"></canvas></div>
+        </div>
+        <div class="soft-panel p-4">
+          <div class="text-xs font-bold text-coffee mb-2">成本率走勢 (%)</div>
+          <div class="h-52"><canvas id="recipeRateTrendChart"></canvas></div>
+        </div>
+      </div>
+
+      <div id="recipeHistoryList" class="overflow-y-auto space-y-2.5 flex-1 pr-1 text-xs"></div>
+    </div>
+  </div>
+
   <!-- Audit Log Modal -->
   <div id="auditModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
     <div class="card w-full max-w-3xl max-h-[85vh] flex flex-col p-6 space-y-4">
@@ -4239,7 +4268,8 @@
               ingredients: d.ingredients,
               recipes: d.recipes,
               bundles: Array.isArray(d.bundles) ? d.bundles : [],
-              changeLogs: Array.isArray(d.changeLogs) ? d.changeLogs : []
+              changeLogs: Array.isArray(d.changeLogs) ? d.changeLogs : [],
+              recipeHistory: (d.recipeHistory && typeof d.recipeHistory === 'object') ? d.recipeHistory : {}
             };
             saveLocal();
           }
@@ -4731,6 +4761,7 @@
       if (idx >= 0) state.data.recipes[idx] = rec;
       else state.data.recipes.push(rec);
       appendChangeLog('recipe', prevRec ? '修改' : '新增', rec.id, rec.name, diffRecipe(prevRec, rec));
+      recordRecipeSnapshot(rec, prevRec ? '修改儲存' : '建立配方');
       resetRecipeForm();
       saveCloud();
       renderAll();
@@ -4746,6 +4777,7 @@
       };
       state.data.recipes.unshift(copy);
       appendChangeLog('recipe', '複製', copy.id, copy.name, [`來源配方：${r.name}`]);
+      recordRecipeSnapshot(copy, `複製自 ${r.name}`);
       saveCloud();
       renderAll();
       editRecipe(copy.id);
@@ -4788,13 +4820,16 @@
               <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${costRate > 38 ? 'bg-red-50 text-red-700' : 'bg-coffee-soft text-coffee'}">${costRate.toFixed(1)}%</span>
             </div>
             <div class="text-xs text-stone-600 flex justify-between border-t border-borderWarm pt-2">
-              <span>總成本 $${totalCost.toFixed(1)}</span>
+              <span>當前成本 $${totalCost.toFixed(1)}</span>
               <span class="text-emerald-700 font-semibold">毛利 $${profit.toFixed(1)}</span>
             </div>
-            <div class="flex justify-end gap-3 text-xs pt-1">
-              <button onclick="duplicateRecipe('${r.id}')" class="text-stone-600 hover:text-coffee hover:underline">複製</button>
-              <button onclick="editRecipe('${r.id}')" class="text-coffee font-medium hover:underline">編輯</button>
-              <button onclick="deleteRecipe('${r.id}')" class="text-red-600 hover:underline">刪除</button>
+            <div class="flex justify-between items-center text-xs pt-1">
+              <button onclick="openRecipeHistoryModal('${r.id}')" class="text-coffee font-semibold hover:underline">配方與成本走勢</button>
+              <div class="flex gap-3">
+                <button onclick="duplicateRecipe('${r.id}')" class="text-stone-600 hover:text-coffee hover:underline">複製</button>
+                <button onclick="editRecipe('${r.id}')" class="text-coffee font-medium hover:underline">編輯</button>
+                <button onclick="deleteRecipe('${r.id}')" class="text-red-600 hover:underline">刪除</button>
+              </div>
             </div>
           </div>`;
       }).join('') || '<div class="col-span-full text-stone-400 text-sm py-4 text-center">沒有符合的商品配方</div>';
@@ -5264,6 +5299,129 @@
       }
     };
 
+
+    let activeHistoryRecipeId = null;
+    let recCostChart = null;
+    let recRateChart = null;
+
+    function recordRecipeSnapshot(rec, reason = '快照') {
+      if (!rec || !rec.id) return;
+      if (!state.data.recipeHistory || typeof state.data.recipeHistory !== 'object') {
+        state.data.recipeHistory = {};
+      }
+      const calc = calcRecipe(rec);
+      const itemsDetail = (rec.items || []).map(it => {
+        const ing = (state.data.ingredients || []).find(i => i.id === it.ingId);
+        const unitCost = ing ? getUnitCost(ing) : 0;
+        const qty = Number(it.qty) || 0;
+        return {
+          ingId: it.ingId,
+          ingName: ing ? ing.name : it.ingId,
+          qty,
+          unit: ing ? ing.unit : '',
+          unitCost: +unitCost.toFixed(4),
+          lineCost: +(unitCost * qty).toFixed(2)
+        };
+      });
+      const snap = {
+        id: 'snap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ts: new Date().toISOString(),
+        reason,
+        actor: (state.user && state.user.email) || (state.offlineMode ? '離線模式' : '本機'),
+        name: rec.name,
+        category: rec.category,
+        price: Number(rec.price) || 0,
+        overhead: Number(rec.overhead) || 0,
+        ingCost: +calc.ingCost.toFixed(2),
+        totalCost: +calc.totalCost.toFixed(2),
+        profit: +calc.profit.toFixed(2),
+        costRate: +calc.costRate.toFixed(2),
+        items: itemsDetail
+      };
+      const arr = Array.isArray(state.data.recipeHistory[rec.id]) ? state.data.recipeHistory[rec.id] : [];
+      arr.push(snap);
+      state.data.recipeHistory[rec.id] = arr.slice(-60);
+    }
+
+    window.snapshotCurrentRecipe = () => {
+      if (!activeHistoryRecipeId) return;
+      const rec = (state.data.recipes || []).find(r => r.id === activeHistoryRecipeId);
+      if (!rec) return;
+      recordRecipeSnapshot(rec, '手動快照');
+      appendChangeLog('recipe', '快照', rec.id, rec.name, [`記錄當前成本 $${calcRecipe(rec).totalCost.toFixed(1)}`]);
+      saveCloud();
+      renderRecipeHistoryModal(rec);
+    };
+
+    window.openRecipeHistoryModal = (recipeId) => {
+      const rec = (state.data.recipes || []).find(r => r.id === recipeId);
+      if (!rec) return;
+      activeHistoryRecipeId = recipeId;
+      if (!state.data.recipeHistory || !Array.isArray(state.data.recipeHistory[recipeId]) || !state.data.recipeHistory[recipeId].length) {
+        recordRecipeSnapshot(rec, '初始基準');
+        saveLocal();
+      }
+      renderRecipeHistoryModal(rec);
+      document.getElementById('recipeHistoryModal').classList.remove('hidden');
+    };
+
+    window.closeRecipeHistoryModal = () => {
+      activeHistoryRecipeId = null;
+      document.getElementById('recipeHistoryModal').classList.add('hidden');
+    };
+
+    function renderRecipeHistoryModal(rec) {
+      const cur = calcRecipe(rec);
+      const snaps = (state.data.recipeHistory && state.data.recipeHistory[rec.id]) || [];
+      document.getElementById('recHistTitle').textContent = `${rec.name}｜配方與成本走勢`;
+      document.getElementById('recHistSubtitle').textContent =
+        `當前成本 $${cur.totalCost.toFixed(1)} • 售價 $${fmt(rec.price)} • 成本率 ${cur.costRate.toFixed(1)}% • 共 ${snaps.length} 筆歷程`;
+
+      const labels = snaps.map(s => new Date(s.ts).toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit' }) + ' ' + new Date(s.ts).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }));
+
+      if (recCostChart) recCostChart.destroy();
+      recCostChart = new Chart(document.getElementById('recipeCostTrendChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: '總成本', data: snaps.map(s => s.totalCost), borderColor: '#233B2C', backgroundColor: 'rgba(35,59,44,0.12)', tension: 0.25, fill: true },
+            { label: '售價', data: snaps.map(s => s.price), borderColor: '#C8B48C', borderDash: [5, 4], tension: 0.25, fill: false }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      if (recRateChart) recRateChart.destroy();
+      recRateChart = new Chart(document.getElementById('recipeRateTrendChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: '成本率 %', data: snaps.map(s => s.costRate), borderColor: '#9A5B2C', backgroundColor: 'rgba(154,91,44,0.12)', tension: 0.25, fill: true }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      document.getElementById('recipeHistoryList').innerHTML = [...snaps].reverse().map(s => {
+        const dt = new Date(s.ts).toLocaleString('zh-TW', { hour12: false });
+        const lines = (s.items || []).map(it => `${it.ingName} ×${it.qty}${it.unit || ''} ($${Number(it.lineCost || 0).toFixed(1)})`).join('、');
+        return `
+          <div class="p-3 rounded-xl border border-borderWarm bg-white space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-coffee-soft text-coffee font-semibold">${s.reason || '快照'}</span>
+                <span class="font-bold text-coffee">成本 $${Number(s.totalCost).toFixed(1)}</span>
+                <span class="text-stone-500">售價 $${fmt(s.price)} • 成本率 ${Number(s.costRate).toFixed(1)}%</span>
+              </div>
+              <span class="font-mono text-[11px] text-stone-400">${dt} • ${s.actor || ''}</span>
+            </div>
+            <div class="text-stone-600 leading-relaxed">配方明細：${lines || '—'}</div>
+          </div>`;
+      }).join('') || '<div class="py-6 text-center text-stone-400">尚無歷史快照</div>';
+    }
+
     // Cloud Modal & Backup
     window.openCloudModal = () => {
       document.getElementById('workspaceIdInput').value = state.workspaceId;
@@ -5404,7 +5562,8 @@
               ingredients: mergeById(state.data.ingredients, ingredients),
               recipes: mergeById(state.data.recipes, recipes),
               bundles: mergeById(state.data.bundles, bundles),
-              changeLogs: state.data.changeLogs || []
+              changeLogs: state.data.changeLogs || [],
+              recipeHistory: state.data.recipeHistory || {}
             };
             appendChangeLog('import', '合併匯入', file.name, file.name, [`食材 ${ingredients.length} 筆、商品 ${recipes.length} 筆、組合 ${bundles.length} 筆`]);
             saveCloud();
@@ -5416,7 +5575,7 @@
             );
           } else {
             const prevLogs = state.data.changeLogs || [];
-            state.data = { ingredients, recipes, bundles, changeLogs: prevLogs };
+            state.data = { ingredients, recipes, bundles, changeLogs: prevLogs, recipeHistory: state.data.recipeHistory || {} };
             appendChangeLog('import', '覆蓋匯入', file.name, file.name, [`食材 ${ingredients.length} 筆、商品 ${recipes.length} 筆、組合 ${bundles.length} 筆`]);
             saveCloud();
             renderAll();

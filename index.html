@@ -492,6 +492,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <select id="promoSeriesSelect" onchange="renderPromoCampaignCalc()" class="px-3 py-2 rounded-xl border border-borderWarm bg-white text-coffee font-medium">
                 <option value="咖啡豆">咖啡豆系列（豆子類別）</option>
+                <option value="濾掛咖啡">濾掛咖啡系列</option>
                 <option value="現煮飲品">現煮飲品系列</option>
                 <option value="陶甕腰果">陶甕腰果系列</option>
                 <option value="禮盒組合">禮盒組合系列</option>
@@ -4489,15 +4490,24 @@
       }).join('') || '<tr><td colspan="9" class="py-6 text-center text-stone-400">尚未建立商品配方</td></tr>';
 
       const rankSel = document.getElementById('rankCategorySelect');
-      const cats = ['全部', ...new Set(calcs.map(c => (c.r.category || '未分類').trim()))];
+      const rawCats = [...new Set(calcs.map(c => (c.r.category || '未分類').trim()))];
+      const cats = ['全部', ...rawCats, ...(rawCats.includes('濾掛咖啡') ? [] : ['濾掛咖啡'])];
       if (!cats.includes(state.rankCategory)) state.rankCategory = '全部';
       if (rankSel) {
         rankSel.innerHTML = cats.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
         rankSel.value = state.rankCategory;
       }
+      const isDripItem = (c) => {
+        const cat = (c.r.category || '').trim();
+        const name = (c.r.name || '').trim();
+        const sheet = (c.r.sheet || '').trim();
+        return cat.includes('濾掛') || name.includes('濾掛') || sheet.includes('濾掛');
+      };
       const rankPool = state.rankCategory === '全部'
         ? calcs
-        : calcs.filter(c => (c.r.category || '未分類').trim() === state.rankCategory);
+        : (state.rankCategory === '濾掛咖啡'
+          ? calcs.filter(isDripItem)
+          : calcs.filter(c => (c.r.category || '未分類').trim() === state.rankCategory));
       const rankCountEl = document.getElementById('rankCategoryCount');
       if (rankCountEl) rankCountEl.textContent = `(${state.rankCategory} · ${rankPool.length} 款)`;
 
@@ -5037,8 +5047,18 @@
         qtyPerBundle = 2; effFactor = (1 + secondRate) / 2; label = `第二件 ${Math.round(secondRate * 10)} 折`;
       }
 
+      const isDripRecipe = (r) => {
+        const cat = (r.category || '').trim();
+        const name = (r.name || '').trim();
+        const sheet = (r.sheet || '').trim();
+        return cat.includes('濾掛') || name.includes('濾掛') || sheet.includes('濾掛');
+      };
       const seriesItems = (state.data.recipes || [])
-        .filter(r => (r.category || '').includes(series) || (series === '咖啡豆' && (r.category || '').includes('豆')))
+        .filter(r => {
+          if (series === '濾掛咖啡') return isDripRecipe(r);
+          if (series === '咖啡豆') return !isDripRecipe(r) && ((r.category || '').includes('咖啡豆') || (r.category || '').includes('豆'));
+          return (r.category || '').includes(series);
+        })
         .map(r => {
           const c = calcRecipe(r);
           const price = Number(r.price) || 0;

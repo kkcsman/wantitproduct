@@ -206,7 +206,7 @@
           <button type="button" data-tab="bundles" onclick="switchLauncherTab('bundles', 'all')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">禮盒管理</button>
           <button type="button" data-tab="recipes-other" onclick="switchLauncherTab('recipes', '其他')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">其他商品</button>
           <button type="button" data-tab="ingredients" onclick="switchLauncherTab('ingredients', 'all')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">原物料管理</button>
-          <button type="button" data-tab="audit" onclick="openAuditModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">成本異動</button>
+
           <button type="button" data-tab="pricing" onclick="switchLauncherTab('pricing', 'all')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">促銷試算</button>
         </nav>
       </div>
@@ -221,14 +221,22 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="card p-5">
-            <h3 class="text-sm font-bold text-coffee mb-3">成本率 vs 毛利率 (%)</h3>
-            <div class="h-64"><canvas id="rateChart"></canvas></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-coffee">成本最高前五名</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">TOP 5 HIGH</span>
+            </div>
+            <div id="topHighCostList" class="divide-y divide-borderWarm/60 text-sm"></div>
           </div>
           <div class="card p-5">
-            <h3 class="text-sm font-bold text-coffee mb-3">售價與總成本比較 (NT$)</h3>
-            <div class="h-64"><canvas id="priceCostChart"></canvas></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-coffee">成本最低前五名</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">TOP 5 LOW</span>
+            </div>
+            <div id="topLowCostList" class="divide-y divide-borderWarm/60 text-sm"></div>
           </div>
         </div>
+
+
 
         <div class="card p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -413,7 +421,7 @@
               <input id="recSearch" oninput="renderRecipes()" placeholder="搜尋商品或配方名稱..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs w-52" />
             </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="recipesCardList"></div>
+          <div class="divide-y divide-borderWarm/70 border border-borderWarm/70 rounded-xl overflow-hidden bg-white" id="recipesCardList"></div>
         </div>
       </section>
 
@@ -519,13 +527,19 @@
           <div class="soft-panel p-4 space-y-3 mt-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-coffee mr-1">常見促銷活動試算：</span>
-                <button type="button" onclick="setPromoMode('none')" class="pill-btn active px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="none">原價</button>
-                <button type="button" onclick="setPromoMode('b2g1')" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="b2g1">買二送一</button>
+                <span class="font-bold text-coffee mr-1">系列促銷活動試算：</span>
+                <select id="promoSeriesSelect" onchange="renderPromoCampaignCalc()" class="px-2.5 py-1 rounded-lg border border-borderWarm bg-white text-coffee font-medium">
+                  <option value="咖啡豆">咖啡豆系列（豆子類別）</option>
+                  <option value="現煮飲品">現煮飲品系列</option>
+                  <option value="陶甕腰果">陶甕腰果系列</option>
+                  <option value="禮盒組合">禮盒組合系列</option>
+                </select>
+                <button type="button" onclick="setPromoMode('none')" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="none">原價</button>
+                <button type="button" onclick="setPromoMode('b2g1')" class="pill-btn active px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="b2g1">買二送一</button>
                 <button type="button" onclick="setPromoMode('b3g1')" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="b3g1">買三送一</button>
                 <button type="button" onclick="setPromoMode('second_disc')" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm promo-mode-btn" data-mode="second_disc">第二件幾折</button>
               </div>
-              <div id="promoModeBadge" class="font-semibold text-coffee bg-gold-soft px-3 py-1 rounded-full border border-borderWarm">等效折數 100%</div>
+              <div id="promoModeBadge" class="font-semibold text-coffee bg-gold-soft px-3 py-1 rounded-full border border-borderWarm">咖啡豆 · 買二送一</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-end">
               <div>
@@ -543,6 +557,22 @@
                 <input id="promoUnits" type="number" min="1" step="1" value="1" oninput="renderPromoCampaignCalc()" class="w-full px-3 py-1.5 rounded-lg border border-borderWarm bg-white font-mono" />
               </div>
               <div id="promoCampaignSummary" class="p-2.5 rounded-lg bg-white border border-borderWarm text-coffee font-medium"></div>
+            </div>
+            <div class="overflow-x-auto max-h-60 overflow-y-auto border border-borderWarm/80 rounded-lg bg-white">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-coffee-soft/70 text-coffee sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3">系列品項</th>
+                    <th class="py-2 px-3 text-right">單件成本</th>
+                    <th class="py-2 px-3 text-right">單件原價</th>
+                    <th class="py-2 px-3 text-right">活動總營收</th>
+                    <th class="py-2 px-3 text-right">活動總成本</th>
+                    <th class="py-2 px-3 text-right">活動毛利</th>
+                    <th class="py-2 px-3 text-right">活動成本率</th>
+                  </tr>
+                </thead>
+                <tbody id="promoSeriesTableBody" class="divide-y divide-borderWarm/50"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -4516,32 +4546,29 @@
           </tr>`;
       }).join('') || '<tr><td colspan="9" class="py-6 text-center text-stone-400">尚未建立商品配方</td></tr>';
 
-      const labels = calcs.map(c => c.r.name);
-      if (rateChartInstance) rateChartInstance.destroy();
-      rateChartInstance = new Chart(document.getElementById('rateChart'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: '折後成本率 %', data: calcs.map(c => +c.discountedCostRate.toFixed(1)), backgroundColor: '#B6895B', borderRadius: 6 },
-            { label: '折後毛利率 %', data: calcs.map(c => +c.discountedMarginRate.toFixed(1)), backgroundColor: '#4A3428', borderRadius: 6 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
-      });
+      const sortedByCost = [...calcs].sort((a, b) => b.totalCost - a.totalCost);
+      const top5High = sortedByCost.slice(0, 5);
+      const top5Low = [...calcs].sort((a, b) => a.totalCost - b.totalCost).slice(0, 5);
+      const renderRankRows = (arr, isHigh) => arr.map((item, idx) => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center ${isHigh ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${idx + 1}</span>
+            <span class="font-medium text-coffee truncate">${item.r.name}</span>
+            <span class="text-xs text-stone-400 shrink-0">${item.r.category || ''}</span>
+          </div>
+          <div class="text-right shrink-0 font-mono text-xs">
+            <span class="font-bold text-coffee">$${item.totalCost.toFixed(1)}</span>
+            <span class="text-stone-400 ml-1">(${item.discountedCostRate.toFixed(1)}%)</span>
+          </div>
+        </div>
+      `).join('') || '<div class="py-4 text-center text-stone-400 text-xs">尚無資料</div>';
+      const highEl = document.getElementById('topHighCostList');
+      const lowEl = document.getElementById('topLowCostList');
+      if (highEl) highEl.innerHTML = renderRankRows(top5High, true);
+      if (lowEl) lowEl.innerHTML = renderRankRows(top5Low, false);
 
-      if (priceCostChartInstance) priceCostChartInstance.destroy();
-      priceCostChartInstance = new Chart(document.getElementById('priceCostChart'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: '折後售價 (NT$)', data: calcs.map(c => +c.discountedPrice.toFixed(1)), backgroundColor: '#4A3428', borderRadius: 6 },
-            { label: '總成本 (NT$)', data: calcs.map(c => +c.totalCost.toFixed(1)), backgroundColor: '#D4B499', borderRadius: 6 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-      });
+      const labels = calcs.map(c => c.r.name);
+
     }
 
     // Ingredients
@@ -4802,29 +4829,43 @@
       document.getElementById('recipesCardList').innerHTML = filtered.map(r => {
         const { totalCost, profit, costRate } = calcRecipe(r);
         const ingCount = (r.items || []).length;
+        const snaps = (state.data.recipeHistory && state.data.recipeHistory[r.id]) || [];
+        const prevSnap = snaps.length >= 2 ? snaps[snaps.length - 2] : (snaps.length === 1 ? snaps[0] : null);
+        let trendBadge = '<span class="px-2 py-0.5 rounded-full text-xs bg-stone-100 text-stone-500 font-mono">— 持平</span>';
+        if (prevSnap) {
+          const diffRate = costRate - Number(prevSnap.costRate || 0);
+          if (Math.abs(diffRate) < 0.05) {
+            trendBadge = '<span class="px-2 py-0.5 rounded-full text-xs bg-stone-100 text-stone-600 font-mono">— 持平 (0.0%)</span>';
+          } else if (diffRate > 0) {
+            trendBadge = `<span class="px-2 py-0.5 rounded-full text-xs bg-red-50 text-red-700 border border-red-200 font-mono">▲ 向上 (+${diffRate.toFixed(1)}%)</span>`;
+          } else {
+            trendBadge = `<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">▼ 向下 (${diffRate.toFixed(1)}%)</span>`;
+          }
+        }
         return `
-          <div class="card p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-bold text-coffee">${r.name}</div>
-                <div class="text-xs text-stone-500">${r.category} • 售價 $${fmt(r.price)} • ${ingCount} 項食材</div>
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-coffee-soft/30 transition">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-coffee text-sm">${r.name}</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-coffee-soft text-coffee">${r.category}</span>
+                <span class="text-xs text-stone-400">${ingCount} 項食材</span>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${costRate > 38 ? 'bg-red-50 text-red-700' : 'bg-coffee-soft text-coffee'}">${costRate.toFixed(1)}%</span>
-            </div>
-            <div class="text-xs text-stone-600 flex justify-between border-t border-borderWarm pt-2">
-              <span>當前成本 $${totalCost.toFixed(1)}</span>
-              <span class="text-emerald-700 font-semibold">毛利 $${profit.toFixed(1)}</span>
-            </div>
-            <div class="flex justify-between items-center text-xs pt-1">
-              <button onclick="openRecipeHistoryModal('${r.id}')" class="text-coffee font-semibold hover:underline">配方與成本走勢</button>
-              <div class="flex gap-3">
-                <button onclick="duplicateRecipe('${r.id}')" class="text-stone-600 hover:text-coffee hover:underline">複製</button>
-                <button onclick="editRecipe('${r.id}')" class="text-coffee font-medium hover:underline">編輯</button>
-                <button onclick="deleteRecipe('${r.id}')" class="text-red-600 hover:underline">刪除</button>
+              <div class="text-xs text-stone-600 flex flex-wrap gap-x-4 gap-y-1 font-mono">
+                <span>售價 $${fmt(r.price)}</span>
+                <span>當前成本 $${totalCost.toFixed(1)}</span>
+                <span class="text-emerald-700 font-semibold">毛利 $${profit.toFixed(1)}</span>
+                <span>成本率 <strong class="${costRate > 38 ? 'text-red-600' : 'text-coffee'}">${costRate.toFixed(1)}%</strong></span>
               </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs shrink-0">
+              ${trendBadge}
+              <button onclick="openRecipeHistoryModal('${r.id}')" class="text-coffee font-semibold hover:underline">走勢</button>
+              <button onclick="duplicateRecipe('${r.id}')" class="text-stone-600 hover:text-coffee hover:underline">複製</button>
+              <button onclick="editRecipe('${r.id}')" class="text-coffee font-medium hover:underline">編輯</button>
+              <button onclick="deleteRecipe('${r.id}')" class="text-red-600 hover:underline">刪除</button>
             </div>
           </div>`;
-      }).join('') || '<div class="col-span-full text-stone-400 text-sm py-4 text-center">沒有符合的商品配方</div>';
+      }).join('') || '<div class="text-stone-400 text-sm py-6 text-center">沒有符合的商品配方</div>';
     }
 
     // Bundles (商品組合)
@@ -5126,40 +5167,64 @@
 
 
 
-    let promoMode = 'none';
+    let promoMode = 'b2g1';
     window.setPromoMode = (mode) => {
       promoMode = mode;
       document.querySelectorAll('.promo-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
       renderPromoCampaignCalc();
     };
     window.renderPromoCampaignCalc = () => {
-      const uid = document.getElementById('pricingProductSelect')?.value;
-      const item = getPricingItems().find(x => x.uid === uid);
+      const series = document.getElementById('promoSeriesSelect')?.value || '咖啡豆';
       const badge = document.getElementById('promoModeBadge');
       const sumEl = document.getElementById('promoCampaignSummary');
-      if (!item || !sumEl) return;
-      const price = Number(item.price) || 0;
-      const cost = Number(item.totalCost) || 0;
+      const tbody = document.getElementById('promoSeriesTableBody');
+      if (!sumEl || !tbody) return;
+
       const units = Math.max(1, Number(document.getElementById('promoUnits')?.value) || 1);
       const secondRate = Number(document.getElementById('promoSecondRate')?.value ?? 0.5);
 
       let effFactor = 1, qtyPerBundle = 1, label = '原價';
       if (promoMode === 'b2g1') {
-        qtyPerBundle = 3; effFactor = 2 / 3; label = '買二送一（3件付2件）';
+        qtyPerBundle = 3; effFactor = 2 / 3; label = '買二送一';
       } else if (promoMode === 'b3g1') {
-        qtyPerBundle = 4; effFactor = 3 / 4; label = '買三送一（4件付3件）';
+        qtyPerBundle = 4; effFactor = 3 / 4; label = '買三送一';
       } else if (promoMode === 'second_disc') {
         qtyPerBundle = 2; effFactor = (1 + secondRate) / 2; label = `第二件 ${Math.round(secondRate * 10)} 折`;
       }
 
-      const totalQty = units * qtyPerBundle;
-      const totalRevenue = price * effFactor * totalQty;
-      const totalCostAll = cost * totalQty;
-      const totalProfit = totalRevenue - totalCostAll;
-      const effCostRate = totalRevenue > 0 ? (totalCostAll / totalRevenue) * 100 : 0;
+      const seriesItems = (state.data.recipes || [])
+        .filter(r => (r.category || '').includes(series) || (series === '咖啡豆' && (r.category || '').includes('豆')))
+        .map(r => {
+          const c = calcRecipe(r);
+          const price = Number(r.price) || 0;
+          const cost = Number(c.totalCost) || 0;
+          const totalQty = units * qtyPerBundle;
+          const rev = price * effFactor * totalQty;
+          const costAll = cost * totalQty;
+          const profit = rev - costAll;
+          const rate = rev > 0 ? (costAll / rev) * 100 : 0;
+          return { name: r.name, cost, price, totalQty, rev, costAll, profit, rate };
+        });
 
-      if (badge) badge.textContent = `${label} · 等效折數 ${(effFactor * 100).toFixed(1)}%`;
-      sumEl.innerHTML = `共 ${totalQty} 件｜營收 $${totalRevenue.toFixed(0)}｜毛利 <span class="${totalProfit < 0 ? 'text-red-600' : 'text-emerald-700'} font-bold">$${totalProfit.toFixed(0)}</span>｜成本率 <span class="${effCostRate > 38 ? 'text-red-600' : 'text-coffee'} font-bold">${effCostRate.toFixed(1)}%</span>`;
+      const sumRev = seriesItems.reduce((s, x) => s + x.rev, 0);
+      const sumCost = seriesItems.reduce((s, x) => s + x.costAll, 0);
+      const sumProfit = sumRev - sumCost;
+      const sumRate = sumRev > 0 ? (sumCost / sumRev) * 100 : 0;
+
+      if (badge) badge.textContent = `${series} · ${label}（${seriesItems.length} 項）`;
+      sumEl.innerHTML = `平均毛利 <span class="${sumProfit < 0 ? 'text-red-600' : 'text-emerald-700'} font-bold">$${seriesItems.length ? (sumProfit / seriesItems.length).toFixed(0) : 0}</span>｜系列成本率 <span class="${sumRate > 38 ? 'text-red-600' : 'text-coffee'} font-bold">${sumRate.toFixed(1)}%</span>`;
+
+      tbody.innerHTML = seriesItems.map(x => `
+        <tr>
+          <td class="py-2 px-3 font-medium text-coffee">${x.name}</td>
+          <td class="py-2 px-3 text-right font-mono">$${x.cost.toFixed(1)}</td>
+          <td class="py-2 px-3 text-right font-mono">$${x.price.toFixed(0)}</td>
+          <td class="py-2 px-3 text-right font-mono">$${x.rev.toFixed(0)}</td>
+          <td class="py-2 px-3 text-right font-mono">$${x.costAll.toFixed(1)}</td>
+          <td class="py-2 px-3 text-right font-mono font-semibold ${x.profit < 0 ? 'text-red-600' : 'text-emerald-700'}">$${x.profit.toFixed(0)}</td>
+          <td class="py-2 px-3 text-right font-mono ${x.rate > 38 ? 'text-red-600 font-bold' : ''}">${x.rate.toFixed(1)}%</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="py-4 text-center text-stone-400">此系列尚無商品</td></tr>';
     };
 
     const PROMO_CAMPAIGNS = {

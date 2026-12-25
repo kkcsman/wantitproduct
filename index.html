@@ -4625,16 +4625,41 @@
     });
 
     // Recipes
+    function populateRecipeRowIngredients(row, cat, supplier, selectedIngId = '') {
+      const ingSelect = row.querySelector('.rec-item-ing');
+      const filtered = state.data.ingredients.filter(i => {
+        const matchCat = cat === '全部' || i.category === cat;
+        const supName = (i.supplier || '').trim() || '未標示廠商';
+        const matchSup = supplier === '全部' || supName === supplier;
+        return matchCat && matchSup;
+      });
+      ingSelect.innerHTML = filtered.length
+        ? filtered.map(i => `<option value="${i.id}" ${i.id === selectedIngId ? 'selected' : ''}>${i.name} ($${getUnitCost(i).toFixed(2)}/${i.unit})</option>`).join('')
+        : '<option value="">此條件無食材</option>';
+    }
+
     window.onRecipeRowCategoryChange = (catSelect) => {
       const row = catSelect.closest('.recipe-item-row');
-      const ingSelect = row.querySelector('.rec-item-ing');
+      const supSelect = row.querySelector('.rec-item-sup');
       const cat = catSelect.value;
-      const filtered = cat === '全部'
+
+      const catPool = cat === '全部'
         ? state.data.ingredients
         : state.data.ingredients.filter(i => i.category === cat);
-      ingSelect.innerHTML = filtered.length
-        ? filtered.map(i => `<option value="${i.id}">${i.name} ($${getUnitCost(i).toFixed(2)}/${i.unit})</option>`).join('')
-        : '<option value="">此類別無食材</option>';
+      const sups = ['全部', ...new Set(catPool.map(i => (i.supplier || '').trim() || '未標示廠商'))];
+      const prevSup = supSelect.value;
+      const activeSup = sups.includes(prevSup) ? prevSup : '全部';
+      supSelect.innerHTML = sups.map(s => `<option value="${String(s).replace(/"/g, '&quot;')}" ${s === activeSup ? 'selected' : ''}>${s}</option>`).join('');
+
+      populateRecipeRowIngredients(row, cat, activeSup);
+      updateRecipePreview();
+    };
+
+    window.onRecipeRowSupplierChange = (supSelect) => {
+      const row = supSelect.closest('.recipe-item-row');
+      const cat = row.querySelector('.rec-item-cat').value;
+      const supplier = supSelect.value;
+      populateRecipeRowIngredients(row, cat, supplier);
       updateRecipePreview();
     };
 
@@ -4647,28 +4672,31 @@
       const matchedIng = ingId ? state.data.ingredients.find(i => i.id === ingId) : null;
       const selectedCat = matchedIng ? matchedIng.category : (cats[1] || '全部');
 
+      const catPool = selectedCat === '全部'
+        ? state.data.ingredients
+        : state.data.ingredients.filter(i => i.category === selectedCat);
+      const sups = ['全部', ...new Set(catPool.map(i => (i.supplier || '').trim() || '未標示廠商'))];
+      const selectedSup = matchedIng ? ((matchedIng.supplier || '').trim() || '未標示廠商') : '全部';
+
       const catOpts = cats.map(c => {
         const esc = String(c).replace(/"/g, '&quot;');
         return `<option value="${esc}" ${c === selectedCat ? 'selected' : ''}>${c}</option>`;
       }).join('');
 
-      const filteredIngs = selectedCat === '全部'
-        ? state.data.ingredients
-        : state.data.ingredients.filter(i => i.category === selectedCat);
-
-      const ingOpts = filteredIngs.length
-        ? filteredIngs.map(i =>
-            `<option value="${i.id}" ${i.id === ingId ? 'selected' : ''}>${i.name} ($${getUnitCost(i).toFixed(2)}/${i.unit})</option>`
-          ).join('')
-        : '<option value="">此類別無食材</option>';
+      const supOpts = sups.map(s => {
+        const esc = String(s).replace(/"/g, '&quot;');
+        return `<option value="${esc}" ${s === selectedSup ? 'selected' : ''}>${s}</option>`;
+      }).join('');
 
       row.innerHTML = `
         <select class="w-32 px-3 py-2 rounded-xl border border-borderWarm text-sm bg-coffee-soft/60 font-medium text-coffee rec-item-cat" onchange="onRecipeRowCategoryChange(this)">${catOpts}</select>
-        <select class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white rec-item-ing" onchange="updateRecipePreview()">${ingOpts}</select>
+        <select class="w-40 px-3 py-2 rounded-xl border border-borderWarm text-sm bg-amber-50/70 font-medium text-coffee rec-item-sup" onchange="onRecipeRowSupplierChange(this)">${supOpts}</select>
+        <select class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white rec-item-ing" onchange="updateRecipePreview()"></select>
         <input type="number" step="0.01" min="0" placeholder="用量" value="${qty}" oninput="updateRecipePreview()" class="w-28 px-3 py-2 rounded-xl border border-borderWarm text-sm rec-item-qty" />
         <button type="button" onclick="this.parentElement.remove(); updateRecipePreview();" class="px-2.5 py-2 rounded-xl text-red-600 hover:bg-red-50 text-xs font-semibold">移除</button>
       `;
       container.appendChild(row);
+      populateRecipeRowIngredients(row, selectedCat, selectedSup, ingId);
       updateRecipePreview();
     };
 

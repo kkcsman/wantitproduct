@@ -5328,6 +5328,7 @@
       const cat = (rec?.category || '').trim();
       const name = (rec?.name || '').trim();
       const sheet = (rec?.sheet || '').trim();
+      if (cat.includes('禮盒') || name.includes('禮盒') || sheet.includes('禮盒')) return '禮盒組合';
       if (cat.includes('濾掛') || name.includes('濾掛') || sheet.includes('濾掛')) return '濾掛咖啡';
       return cat || '未分類';
     }
@@ -5342,7 +5343,12 @@
       const recs = getActiveBundleCandidateRecipes(selectedRecId);
       const filtered = cat === '全部'
         ? recs
-        : recs.filter(r => getRecipeCategoryLabel(r) === cat || (r.category || '').trim() === cat);
+        : recs.filter(r => {
+            const label = getRecipeCategoryLabel(r);
+            const rawCat = (r.category || '').trim();
+            if (cat === '禮盒組合') return label === '禮盒組合' || rawCat.includes('禮盒');
+            return label === cat || rawCat === cat;
+          });
       recSelect.innerHTML = filtered.length
         ? filtered.map(r => {
             const c = calcRecipe(r).totalCost;
@@ -5368,7 +5374,9 @@
       const recs = getActiveBundleCandidateRecipes(recId);
       const cats = ['全部', ...new Set(recs.map(r => getRecipeCategoryLabel(r)))];
       const matchedRec = recId ? recs.find(r => r.id === recId) : null;
-      const selectedCat = matchedRec ? getRecipeCategoryLabel(matchedRec) : (cats.includes('咖啡豆') ? '咖啡豆' : '全部');
+      const selectedCat = matchedRec
+        ? getRecipeCategoryLabel(matchedRec)
+        : (cats.includes('禮盒組合') ? '禮盒組合' : (cats.includes('咖啡豆') ? '咖啡豆' : '全部'));
 
       const catOpts = cats.map(c => {
         const esc = String(c).replace(/"/g, '&quot;');

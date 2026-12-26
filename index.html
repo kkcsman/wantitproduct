@@ -318,6 +318,42 @@
 
       <!-- Tab: Ingredients -->
       <section id="tab-ingredients" class="hidden space-y-4">
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-coffee">生熟豆比例換算與反推試算</h2>
+              <p class="text-xs text-stone-500 mt-0.5">可自訂烘焙失重率，雙向換算生豆重、熟豆重與熟豆單克成本</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button type="button" onclick="applyRoastLossPreset(13)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">淺焙 13%</button>
+              <button type="button" onclick="applyRoastLossPreset(16)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">中焙 16%</button>
+              <button type="button" onclick="applyRoastLossPreset(18.5)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">中深 18.5%</button>
+              <button type="button" onclick="applyRoastLossPreset(21)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">深焙 21%</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end text-xs">
+            <div>
+              <label class="block text-stone-500 mb-1">失重率 (%)</label>
+              <input id="roastLossPct" type="number" min="0" max="60" step="0.1" value="15" oninput="calcRoastFromGreen()" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-white font-mono text-sm" />
+            </div>
+            <div>
+              <label class="block text-stone-500 mb-1">生豆重量 (g) → 算熟豆</label>
+              <input id="roastGreenWeight" type="number" min="0" step="1" value="1000" oninput="calcRoastFromGreen()" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-white font-mono text-sm" />
+            </div>
+            <div>
+              <label class="block text-stone-500 mb-1">熟豆重量 (g) → 反推生豆</label>
+              <input id="roastRoastedWeight" type="number" min="0" step="1" value="850" oninput="calcRoastFromRoasted()" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-white font-mono text-sm" />
+            </div>
+            <div>
+              <label class="block text-stone-500 mb-1">生豆單價 (NT$/kg 或 /g)</label>
+              <input id="roastGreenPrice" type="number" min="0" step="0.1" value="400" oninput="calcRoastCost()" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-white font-mono text-sm" />
+            </div>
+            <div class="p-2.5 rounded-xl bg-coffee-soft/70 border border-borderWarm space-y-0.5">
+              <div class="text-stone-500">熟豆得率：<strong id="roastYieldText" class="text-coffee font-mono">85.0%</strong></div>
+              <div class="text-stone-500">熟豆成本：<strong id="roastRoastedCostText" class="text-emerald-700 font-mono">$470.6</strong> <span id="roastCostMultText" class="text-[11px] text-stone-400">(1.18×)</span></div>
+            </div>
+          </div>
+        </div>
         <div class="card p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 class="text-base font-bold text-coffee">新增 / 編輯食材</h2>
@@ -4394,6 +4430,44 @@
     }
 
     function fmt(n) { return Number(n || 0).toFixed(1).replace(/\.0$/, ''); }
+
+    window.applyRoastLossPreset = (pct) => {
+      const el = document.getElementById('roastLossPct');
+      if (el) {
+        el.value = String(pct);
+        calcRoastFromGreen();
+      }
+    };
+
+    window.calcRoastFromGreen = () => {
+      const lossPct = Math.max(0, Math.min(60, Number(document.getElementById('roastLossPct')?.value) || 0));
+      const yieldRatio = (100 - lossPct) / 100;
+      const green = Math.max(0, Number(document.getElementById('roastGreenWeight')?.value) || 0);
+      const roastedEl = document.getElementById('roastRoastedWeight');
+      if (roastedEl) roastedEl.value = (green * yieldRatio).toFixed(1).replace(/\.0$/, '');
+      calcRoastCost();
+    };
+
+    window.calcRoastFromRoasted = () => {
+      const lossPct = Math.max(0, Math.min(60, Number(document.getElementById('roastLossPct')?.value) || 0));
+      const yieldRatio = (100 - lossPct) / 100;
+      const roasted = Math.max(0, Number(document.getElementById('roastRoastedWeight')?.value) || 0);
+      const greenEl = document.getElementById('roastGreenWeight');
+      if (greenEl && yieldRatio > 0) greenEl.value = (roasted / yieldRatio).toFixed(1).replace(/\.0$/, '');
+      calcRoastCost();
+    };
+
+    window.calcRoastCost = () => {
+      const lossPct = Math.max(0, Math.min(60, Number(document.getElementById('roastLossPct')?.value) || 0));
+      const yieldRatio = (100 - lossPct) / 100;
+      const greenPrice = Math.max(0, Number(document.getElementById('roastGreenPrice')?.value) || 0);
+      const yieldText = document.getElementById('roastYieldText');
+      const costText = document.getElementById('roastRoastedCostText');
+      const multText = document.getElementById('roastCostMultText');
+      if (yieldText) yieldText.textContent = `${(yieldRatio * 100).toFixed(1)}%`;
+      if (costText) costText.textContent = yieldRatio > 0 ? `$${(greenPrice / yieldRatio).toFixed(1)}` : '—';
+      if (multText) multText.textContent = yieldRatio > 0 ? `(${(1 / yieldRatio).toFixed(2)}×)` : '';
+    };
     function isRecipeActive(rec) { return rec && rec.active !== false; }
 
     // Tabs
@@ -5130,6 +5204,7 @@
     window.setPricingCategory = (cat) => {
       state.pricingCategory = cat;
       renderPricing();
+      calcRoastCost();
     };
 
     window.onPricingFilterChange = () => {

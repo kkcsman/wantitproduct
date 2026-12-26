@@ -325,10 +325,9 @@
               <p class="text-xs text-stone-500 mt-0.5">可自訂烘焙失重率，雙向換算生豆重、熟豆重與熟豆單克成本</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <button type="button" onclick="applyRoastLossPreset(13)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">淺焙 13%</button>
-              <button type="button" onclick="applyRoastLossPreset(16)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">中焙 16%</button>
-              <button type="button" onclick="applyRoastLossPreset(18.5)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">中深 18.5%</button>
-              <button type="button" onclick="applyRoastLossPreset(21)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">深焙 21%</button>
+              <button type="button" onclick="applyRoastLossPreset(15)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">淺焙 15%</button>
+              <button type="button" onclick="applyRoastLossPreset(20)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">中焙 20%</button>
+              <button type="button" onclick="applyRoastLossPreset(25)" class="pill-btn px-2.5 py-1 rounded-full border border-borderWarm">中深 25%</button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end text-xs">
@@ -4807,10 +4806,9 @@
     };
 
     const ROAST_LOSS_MAP = {
-      light: { label: '淺焙 (13%)', loss: 13 },
-      medium: { label: '中焙 (16%)', loss: 16 },
-      med_dark: { label: '中深焙 (18.5%)', loss: 18.5 },
-      dark: { label: '深焙 (21%)', loss: 21 }
+      light: { label: '淺焙 (15%)', loss: 15 },
+      medium: { label: '中焙 (20%)', loss: 20 },
+      med_dark: { label: '中深焙 (25%)', loss: 25 }
     };
 
     function getRoastYieldRatio(level) {

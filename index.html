@@ -402,7 +402,10 @@
         <div class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="ingCategoryPills" class="flex flex-wrap gap-2"></div>
-            <input id="ingSearch" oninput="renderIngredients()" placeholder="搜尋食材名稱或廠商..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-sm w-full sm:w-60" />
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button type="button" onclick="batchRenameIngredientCategory()" class="px-3 py-1.5 rounded-xl border border-borderWarm bg-coffee-soft/60 hover:bg-coffee-soft text-xs font-semibold text-coffee whitespace-nowrap">批次改類別</button>
+              <input id="ingSearch" oninput="renderIngredients()" placeholder="搜尋食材名稱或廠商..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-sm w-full sm:w-52" />
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
@@ -4675,6 +4678,43 @@
       }
     }
 
+    window.changeIngredientCategory = (id) => {
+      const ing = (state.data.ingredients || []).find(x => x.id === id);
+      if (!ing) return;
+      const existingCats = [...new Set((state.data.ingredients || []).map(x => (x.category || '').trim()).filter(Boolean))];
+      const promptMsg = `修改「${ing.name}」的分類（目前：${ing.category || '未分類'}）\n現有分類：${existingCats.join('、') || '無'}`;
+      const nextCatRaw = prompt(promptMsg, ing.category || '');
+      if (nextCatRaw === null) return;
+      const nextCat = nextCatRaw.trim() || '未分類';
+      if (nextCat === ing.category) return;
+      const prevCat = ing.category;
+      ing.category = nextCat;
+      appendChangeLog('ingredient', '改類別', ing.id, ing.name, [`分類：${prevCat} → ${nextCat}`]);
+      saveCloud();
+      renderAll();
+    };
+
+    window.batchRenameIngredientCategory = () => {
+      const curFilter = state.ingFilter;
+      if (!curFilter || curFilter === '全部') {
+        alert('請先點選上方某個具體分類標籤，再執行批次改類別。');
+        return;
+      }
+      const count = (state.data.ingredients || []).filter(i => i.category === curFilter).length;
+      if (!count) return;
+      const nextCatRaw = prompt(`將「${curFilter}」底下共 ${count} 項原物料批次改為新分類：`, curFilter);
+      if (nextCatRaw === null) return;
+      const nextCat = nextCatRaw.trim() || '未分類';
+      if (nextCat === curFilter) return;
+      state.data.ingredients.forEach(i => {
+        if (i.category === curFilter) i.category = nextCat;
+      });
+      state.ingFilter = nextCat;
+      appendChangeLog('ingredient', '批次改類別', curFilter, `${curFilter} → ${nextCat}`, [`更新 ${count} 項原物料分類`]);
+      saveCloud();
+      renderAll();
+    };
+
     window.renderIngredients = () => {
       const cats = ['全部', ...new Set(state.data.ingredients.map(i => i.category))];
       document.getElementById('ingCategoryPills').innerHTML = cats.map(c =>
@@ -4695,7 +4735,8 @@
           <td class="py-2.5 px-3 text-right">${fmt(i.packQty)} ${i.unit}</td>
           <td class="py-2.5 px-3 text-right font-mono">$${getUnitCost(i).toFixed(3)} / ${i.unit}</td>
           <td class="py-2.5 px-3 text-stone-500 text-xs max-w-[180px] truncate" title="${(i.note || '').replace(/"/g, '&quot;')}">${i.note || '—'}</td>
-          <td class="py-2.5 pl-3 text-right space-x-2">
+          <td class="py-2.5 pl-3 text-right space-x-2 whitespace-nowrap">
+            <button onclick="changeIngredientCategory('${i.id}')" class="text-xs text-amber-800 hover:underline">改類別</button>
             <button onclick="editIngredient('${i.id}')" class="text-xs text-coffee hover:underline">編輯</button>
             <button onclick="deleteIngredient('${i.id}')" class="text-xs text-red-600 hover:underline">刪除</button>
           </td>

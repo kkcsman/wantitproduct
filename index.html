@@ -408,9 +408,19 @@
         <div class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="ingCategoryPills" class="flex flex-wrap gap-2"></div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <select id="ingSortBy" onchange="renderIngredients()" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white text-coffee font-medium">
+                <option value="default">排序：預設</option>
+                <option value="name">名稱</option>
+                <option value="category">分類</option>
+                <option value="supplier">廠商</option>
+                <option value="purchaseDate">進貨日期</option>
+                <option value="packPrice">進貨價</option>
+                <option value="unitCost">單位成本</option>
+              </select>
+              <button type="button" id="ingSortDirBtn" onclick="toggleIngSortDir()" class="px-2.5 py-1.5 rounded-xl border border-borderWarm bg-white hover:bg-coffee-soft text-xs font-mono text-coffee">↑ 升冪</button>
               <button type="button" onclick="batchRenameIngredientCategory()" class="px-3 py-1.5 rounded-xl border border-borderWarm bg-coffee-soft/60 hover:bg-coffee-soft text-xs font-semibold text-coffee whitespace-nowrap">批次改類別</button>
-              <input id="ingSearch" oninput="renderIngredients()" placeholder="搜尋食材名稱或廠商..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-sm w-full sm:w-52" />
+              <input id="ingSearch" oninput="renderIngredients()" placeholder="搜尋食材名稱或廠商..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-sm w-full sm:w-48" />
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -496,7 +506,17 @@
               <select id="recCategoryFilter" onchange="renderRecipes()" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white">
                 <option value="全部">全部分類</option>
               </select>
-              <input id="recSearch" oninput="renderRecipes()" placeholder="搜尋商品或配方名稱..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs w-52" />
+              <select id="recSortBy" onchange="renderRecipes()" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white text-coffee font-medium">
+                <option value="default">排序：預設</option>
+                <option value="name">商品名稱</option>
+                <option value="category">分類</option>
+                <option value="price">售價</option>
+                <option value="cost">總成本</option>
+                <option value="profit">毛利</option>
+                <option value="costRate">成本率</option>
+              </select>
+              <button type="button" id="recSortDirBtn" onclick="toggleRecSortDir()" class="px-2.5 py-1.5 rounded-xl border border-borderWarm bg-white hover:bg-coffee-soft text-xs font-mono text-coffee">↑ 升冪</button>
+              <input id="recSearch" oninput="renderRecipes()" placeholder="搜尋商品或配方名稱..." class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs w-48" />
             </div>
           </div>
           <div class="divide-y divide-borderWarm/70 border border-borderWarm/70 rounded-xl overflow-hidden bg-white" id="recipesCardList"></div>
@@ -4234,6 +4254,8 @@
       dashboardDiscount: 100,
       rankCategory: '全部',
       recipeStatusFilter: 'all',
+      ingSortDir: 'asc',
+      recSortDir: 'asc',
       authMode: 'login'
     };
 
@@ -4754,6 +4776,18 @@
         (state.ingFilter === '全部' || i.category === state.ingFilter) &&
         (i.name.toLowerCase().includes(q) || (i.supplier || '').toLowerCase().includes(q) || (i.purchaseDate || '').includes(q) || (i.note || '').toLowerCase().includes(q))
       );
+      const ingSortBy = document.getElementById('ingSortBy')?.value || 'default';
+      const ingDir = state.ingSortDir === 'desc' ? -1 : 1;
+      const ingDirBtn = document.getElementById('ingSortDirBtn');
+      if (ingDirBtn) ingDirBtn.textContent = state.ingSortDir === 'desc' ? '↓ 降冪' : '↑ 升冪';
+      if (ingSortBy !== 'default') {
+        rows.sort((a, b) => {
+          if (ingSortBy === 'packPrice') return (Number(a.packPrice || 0) - Number(b.packPrice || 0)) * ingDir;
+          if (ingSortBy === 'unitCost') return (getUnitCost(a) - getUnitCost(b)) * ingDir;
+          if (ingSortBy === 'purchaseDate') return String(a.purchaseDate || '').localeCompare(String(b.purchaseDate || ''), 'zh-Hant') * ingDir;
+          return String(a[ingSortBy] || '').localeCompare(String(b[ingSortBy] || ''), 'zh-Hant') * ingDir;
+        });
+      }
       syncIngredientCategorySelect(document.getElementById('ingId')?.value ? document.getElementById('ingCategory')?.value : '');
       document.getElementById('ingredientsTableBody').innerHTML = rows.map(i => `
         <tr>
@@ -4774,6 +4808,8 @@
     };
 
     window.stateSetIngFilter = (c) => { state.ingFilter = c; renderIngredients(); };
+    window.toggleIngSortDir = () => { state.ingSortDir = state.ingSortDir === 'asc' ? 'desc' : 'asc'; renderIngredients(); };
+    window.toggleRecSortDir = () => { state.recSortDir = state.recSortDir === 'asc' ? 'desc' : 'asc'; renderRecipes(); };
 
     window.editIngredient = (id) => {
       const i = state.data.ingredients.find(x => x.id === id);
@@ -5150,6 +5186,24 @@
       });
       if (countBadge) countBadge.textContent = `${filteredByStatus.length} / ${allRecipes.length} 款`;
 
+      const recSortBy = document.getElementById('recSortBy')?.value || 'default';
+      const recDir = state.recSortDir === 'desc' ? -1 : 1;
+      const recDirBtn = document.getElementById('recSortDirBtn');
+      if (recDirBtn) recDirBtn.textContent = state.recSortDir === 'desc' ? '↓ 降冪' : '↑ 升冪';
+      if (recSortBy !== 'default') {
+        filteredByStatus.sort((a, b) => {
+          if (recSortBy === 'name' || recSortBy === 'category') {
+            return String(a[recSortBy] || '').localeCompare(String(b[recSortBy] || ''), 'zh-Hant') * recDir;
+          }
+          const ca = calcRecipe(a);
+          const cb = calcRecipe(b);
+          if (recSortBy === 'price') return ((Number(a.price) || 0) - (Number(b.price) || 0)) * recDir;
+          if (recSortBy === 'cost') return (ca.totalCost - cb.totalCost) * recDir;
+          if (recSortBy === 'profit') return (ca.profit - cb.profit) * recDir;
+          if (recSortBy === 'costRate') return (ca.costRate - cb.costRate) * recDir;
+          return 0;
+        });
+      }
       document.getElementById('recipesCardList').innerHTML = filteredByStatus.map(r => {
         const active = isRecipeActive(r);
         const { totalCost, profit, costRate } = calcRecipe(r);

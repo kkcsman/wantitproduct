@@ -362,17 +362,9 @@
           <form id="ingredientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-9 gap-3 items-end">
             <input type="hidden" id="ingId" />
             <div>
-              <label class="block text-xs text-stone-500 mb-1">分類</label>
-              <select id="ingCategory" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white">
-                <option value="咖啡豆">咖啡豆</option>
-                <option value="乳品/食材">乳品/食材</option>
-                <option value="乳品">乳品</option>
-                <option value="茶葉/粉類">茶葉/粉類</option>
-                <option value="糖漿/配料">糖漿/配料</option>
-                <option value="烘焙/食材">烘焙/食材</option>
-                <option value="包材/耗材">包材/耗材</option>
-                <option value="其他">其他</option>
-              </select>
+              <label class="block text-xs text-stone-500 mb-1">分類（可自由輸入）</label>
+              <input id="ingCategory" list="ingCategoryList" required placeholder="選擇或輸入新分類" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white" />
+              <datalist id="ingCategoryList"></datalist>
             </div>
             <div class="lg:col-span-2">
               <label class="block text-xs text-stone-500 mb-1">食材名稱</label>
@@ -4665,23 +4657,23 @@
     }
 
     // Ingredients
-    const DEFAULT_ING_CATEGORIES = [
-      '咖啡豆', '乳品/食材', '乳品', '茶葉/粉類', '糖漿/配料', '烘焙/食材', '包材/耗材', '其他'
-    ];
-
     function syncIngredientCategorySelect(preferredValue = '') {
-      const sel = document.getElementById('ingCategory');
-      if (!sel) return;
-      const existingCats = (state.data.ingredients || [])
-        .map(i => (i.category || '').trim())
-        .filter(Boolean);
-      const allCats = [...new Set([...DEFAULT_ING_CATEGORIES, ...existingCats])];
-      const currentVal = preferredValue || sel.value || '咖啡豆';
-      sel.innerHTML = allCats.map(c => {
-        const esc = String(c).replace(/"/g, '&quot;');
-        return `<option value="${esc}">${c}</option>`;
-      }).join('');
-      if (allCats.includes(currentVal)) sel.value = currentVal;
+      const dl = document.getElementById('ingCategoryList');
+      const inp = document.getElementById('ingCategory');
+      const actualCats = [...new Set(
+        (state.data.ingredients || [])
+          .map(i => (i.category || '').trim())
+          .filter(Boolean)
+      )];
+      if (dl) {
+        dl.innerHTML = actualCats.map(c => {
+          const esc = String(c).replace(/"/g, '&quot;');
+          return `<option value="${esc}"></option>`;
+        }).join('');
+      }
+      if (inp && preferredValue) {
+        inp.value = preferredValue;
+      }
     }
 
     window.renderIngredients = () => {
@@ -4751,7 +4743,7 @@
         name: document.getElementById('ingName').value.trim(),
         supplier: document.getElementById('ingSupplier').value.trim(),
         purchaseDate: document.getElementById('ingPurchaseDate').value || '',
-        category: document.getElementById('ingCategory').value,
+        category: (document.getElementById('ingCategory').value || '').trim() || '未分類',
         packPrice: Number(document.getElementById('ingPackPrice').value),
         packQty: Number(document.getElementById('ingPackQty').value),
         unit: document.getElementById('ingUnit').value.trim(),
@@ -4849,7 +4841,7 @@
         qtyInp.readOnly = true;
       }
       if (hintEl) {
-        hintEl.textContent = `得率 ${(yieldRatio * 100).toFixed(1)}% → 需生豆 ${neededGreen.toFixed(1)}g`;
+        hintEl.textContent = `得率 ${(yieldRatio * 100).toFixed(1)}% → 以生豆 ${neededGreen.toFixed(1)}g 計價`;
       }
       updateRecipePreview();
     };

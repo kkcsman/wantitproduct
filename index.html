@@ -232,6 +232,23 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="card p-5">
             <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-coffee">成本率最高前五名</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">RATE HIGH</span>
+            </div>
+            <div id="topHighRateList" class="divide-y divide-borderWarm/60 text-sm"></div>
+          </div>
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-coffee">成本率最低前五名</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">RATE LOW</span>
+            </div>
+            <div id="topLowRateList" class="divide-y divide-borderWarm/60 text-sm"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-coffee">成本最高前五名</h3>
               <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">TOP 5 HIGH</span>
             </div>
@@ -4521,6 +4538,26 @@
       const rankCountEl = document.getElementById('rankCategoryCount');
       if (rankCountEl) rankCountEl.textContent = `(${state.rankCategory} · ${rankPool.length} 款)`;
 
+      const top5HighRate = [...rankPool].sort((a, b) => b.discountedCostRate - a.discountedCostRate).slice(0, 5);
+      const top5LowRate = [...rankPool].sort((a, b) => a.discountedCostRate - b.discountedCostRate).slice(0, 5);
+      const renderRateRankRows = (arr, isHigh) => arr.map((item, idx) => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center ${isHigh ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${idx + 1}</span>
+            <span class="font-medium text-coffee truncate">${item.r.name}</span>
+            <span class="text-xs text-stone-400 shrink-0">${item.r.category || ''}</span>
+          </div>
+          <div class="text-right shrink-0 font-mono text-xs">
+            <span class="font-bold ${isHigh && item.discountedCostRate > 38 ? 'text-red-600' : 'text-coffee'}">${item.discountedCostRate.toFixed(1)}%</span>
+            <span class="text-stone-400 ml-1">($${item.totalCost.toFixed(1)})</span>
+          </div>
+        </div>
+      `).join('') || '<div class="py-4 text-center text-stone-400 text-xs">尚無資料</div>';
+      const highRateEl = document.getElementById('topHighRateList');
+      const lowRateEl = document.getElementById('topLowRateList');
+      if (highRateEl) highRateEl.innerHTML = renderRateRankRows(top5HighRate, true);
+      if (lowRateEl) lowRateEl.innerHTML = renderRateRankRows(top5LowRate, false);
+
       const sortedByCost = [...rankPool].sort((a, b) => b.totalCost - a.totalCost);
       const top5High = sortedByCost.slice(0, 5);
       const top5Low = [...rankPool].sort((a, b) => a.totalCost - b.totalCost).slice(0, 5);
@@ -4833,13 +4870,28 @@
         }).join('');
         catSel.value = cats.includes(prevCat) ? prevCat : '全部';
       }
-      const selCat = catSel ? catSel.value : '全部';
+      const selCat = (catSel ? catSel.value : '全部').trim();
       const q = (document.getElementById('recSearch')?.value || '').trim().toLowerCase();
+      const subMode = state.recipeSubMode || 'all';
 
       const filtered = allRecipes.filter(r => {
-        const matchCat = selCat === '全部' || (r.category || '未分類') === selCat;
-        const matchQ = !q || (r.name || '').toLowerCase().includes(q) || (r.sheet || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
+        const cat = (r.category || '未分類').trim();
+        const name = (r.name || '').trim();
+        const sheet = (r.sheet || '').trim();
+        let matchSub = true;
+        if (subMode === '濾掛') {
+          matchSub = cat.includes('濾掛') || name.includes('濾掛') || sheet.includes('濾掛');
+        } else if (subMode === '咖啡豆') {
+          const isDrip = cat.includes('濾掛') || name.includes('濾掛') || sheet.includes('濾掛');
+          matchSub = !isDrip && (cat.includes('咖啡豆') || cat.includes('豆'));
+        } else if (subMode === '現煮飲品') {
+          matchSub = cat.includes('飲品');
+        } else if (subMode === '其他') {
+          matchSub = cat.includes('腰果') || cat.includes('其他');
+        }
+        const matchCat = selCat === '全部' || cat === selCat;
+        const matchQ = !q || name.toLowerCase().includes(q) || sheet.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+        return matchSub && matchCat && matchQ;
       });
 
       const countBadge = document.getElementById('recipesCountBadge');
@@ -5307,28 +5359,21 @@
       document.querySelectorAll('.forest-hero .tab-btn').forEach(b => b.classList.remove('active'));
 
       if (tab === 'recipes') {
-        renderRecipes();
+        state.recipeSubMode = subFilter || 'all';
         const qInp = document.getElementById('recSearch');
         const catSel = document.getElementById('recCategoryFilter');
+        if (qInp) qInp.value = '';
+        if (catSel) catSel.value = '全部';
         if (subFilter === '濾掛') {
-          if (qInp) qInp.value = '濾掛';
-          if (catSel) catSel.value = '全部';
           document.querySelector('[data-tab="recipes-drip"]')?.classList.add('active');
         } else if (subFilter === '咖啡豆') {
-          if (qInp) qInp.value = '';
-          const beanOpt = [...(catSel?.options || [])].find(o => o.value.includes('咖啡豆') || o.value.includes('熟豆'));
-          if (catSel) catSel.value = beanOpt ? beanOpt.value : '全部';
           document.querySelector('[data-tab="recipes-beans"]')?.classList.add('active');
         } else if (subFilter === '現煮飲品') {
-          if (qInp) qInp.value = '';
-          const drinkOpt = [...(catSel?.options || [])].find(o => o.value.includes('飲品'));
-          if (catSel) catSel.value = drinkOpt ? drinkOpt.value : '全部';
           document.querySelector('[data-tab="recipes-drinks"]')?.classList.add('active');
-        } else {
-          if (qInp) qInp.value = '';
-          const otherOpt = [...(catSel?.options || [])].find(o => o.value.includes('腰果') || o.value.includes('其他'));
-          if (catSel) catSel.value = otherOpt ? otherOpt.value : '全部';
+        } else if (subFilter === '其他') {
           document.querySelector('[data-tab="recipes-other"]')?.classList.add('active');
+        } else {
+          state.recipeSubMode = 'all';
         }
         renderRecipes();
       } else {

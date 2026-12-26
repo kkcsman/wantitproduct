@@ -5080,10 +5080,16 @@
     document.getElementById('recipeForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('recId').value || 'rec_' + Date.now();
-      const items = [...document.querySelectorAll('.recipe-item-row')].map(r => ({
-        ingId: r.querySelector('.rec-item-ing').value,
-        qty: Number(r.querySelector('.rec-item-qty').value) || 0
-      }));
+      const items = [...document.querySelectorAll('.recipe-item-row')].map(r => {
+        const cat = r.querySelector('.rec-item-cat')?.value || '';
+        const isBean = cat.includes('咖啡豆') || cat.includes('豆');
+        const roastLevel = r.querySelector('.rec-item-roast')?.value || 'medium';
+        const roastedTargetQty = Number(r.querySelector('.rec-item-roasted-qty')?.value) || 0;
+        const qty = Number(r.querySelector('.rec-item-qty').value) || 0;
+        return isBean
+          ? { ingId: r.querySelector('.rec-item-ing').value, qty, roastLevel, roastedTargetQty }
+          : { ingId: r.querySelector('.rec-item-ing').value, qty };
+      });
       const prevExisting = state.data.recipes.find(x => x.id === id);
       const rec = {
         id,

@@ -503,7 +503,7 @@
                 <button type="button" data-status="active" onclick="setRecipeStatusFilter('active')" class="pill-btn px-2.5 py-1 rounded-lg font-medium rec-status-btn">僅上架</button>
                 <button type="button" data-status="inactive" onclick="setRecipeStatusFilter('inactive')" class="pill-btn px-2.5 py-1 rounded-lg font-medium rec-status-btn">僅下架</button>
               </div>
-              <select id="recCategoryFilter" onchange="renderRecipes()" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white">
+              <select id="recCategoryFilter" onchange="onRecipeCategoryFilterChange(this.value)" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white">
                 <option value="全部">全部分類</option>
               </select>
               <select id="recSortBy" onchange="renderRecipes()" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white text-coffee font-medium">
@@ -5155,6 +5155,38 @@
       renderAll();
     };
 
+    function syncTopNavForRecipeCategory(catVal) {
+      const navBtns = document.querySelectorAll('.forest-hero .tab-btn');
+      navBtns.forEach(b => b.classList.remove('active'));
+      const v = (catVal || '').trim();
+      if (v === '濾掛咖啡' || v.includes('濾掛')) {
+        document.querySelector('[data-tab="recipes-drip"]')?.classList.add('active');
+      } else if (v === '咖啡豆' || v.includes('豆')) {
+        document.querySelector('[data-tab="recipes-beans"]')?.classList.add('active');
+      } else if (v === '現煮飲品' || v.includes('飲品')) {
+        document.querySelector('[data-tab="recipes-drinks"]')?.classList.add('active');
+      } else if (v === '其他' || v.includes('腰果')) {
+        document.querySelector('[data-tab="recipes-other"]')?.classList.add('active');
+      } else {
+        document.querySelector('[data-tab="dashboard"]')?.classList.add('active');
+      }
+    }
+
+    window.onRecipeCategoryFilterChange = (val) => {
+      const v = (val || '全部').trim();
+      if (v === '濾掛咖啡') state.recipeSubMode = '濾掛';
+      else if (v === '咖啡豆') state.recipeSubMode = '咖啡豆';
+      else if (v === '現煮飲品') state.recipeSubMode = '現煮飲品';
+      else if (v === '其他' || v === '陶甕腰果') state.recipeSubMode = '其他';
+      else state.recipeSubMode = 'all';
+      const recCatInp = document.getElementById('recCategory');
+      if (recCatInp && !document.getElementById('recId')?.value && v !== '全部') {
+        recCatInp.value = v;
+      }
+      syncTopNavForRecipeCategory(v);
+      renderRecipes();
+    };
+
     window.setRecipeStatusFilter = (status) => {
       state.recipeStatusFilter = ['all', 'active', 'inactive'].includes(status) ? status : 'all';
       renderRecipes();
@@ -5164,13 +5196,25 @@
       const allRecipes = state.data.recipes || [];
       const catSel = document.getElementById('recCategoryFilter');
       const prevCat = catSel ? (catSel.value || '全部') : '全部';
-      const cats = ['全部', ...new Set(allRecipes.map(r => (r.category || '未分類').trim()))];
+      const rawCats = new Set(allRecipes.map(r => (r.category || '未分類').trim()));
+      if (allRecipes.some(r => {
+        const cat = (r.category || '').trim();
+        const name = (r.name || '').trim();
+        const sheet = (r.sheet || '').trim();
+        return cat.includes('濾掛') || name.includes('濾掛') || sheet.includes('濾掛');
+      })) rawCats.add('濾掛咖啡');
+      const cats = ['全部', ...rawCats];
+      const desiredCat =
+        state.recipeSubMode === '濾掛' ? '濾掛咖啡' :
+        state.recipeSubMode === '咖啡豆' ? '咖啡豆' :
+        state.recipeSubMode === '現煮飲品' ? '現煮飲品' :
+        prevCat;
       if (catSel) {
         catSel.innerHTML = cats.map(c => {
           const esc = c.replace(/"/g, '&quot;');
           return `<option value="${esc}">${c}</option>`;
         }).join('');
-        catSel.value = cats.includes(prevCat) ? prevCat : '全部';
+        catSel.value = cats.includes(desiredCat) ? desiredCat : '全部';
       }
       const selCat = (catSel ? catSel.value : '全部').trim();
       const q = (document.getElementById('recSearch')?.value || '').trim().toLowerCase();
@@ -5274,6 +5318,9 @@
             </div>
           </div>`;
       }).join('') || '<div class="text-stone-400 text-sm py-6 text-center">沒有符合的商品配方</div>';
+      if (!document.getElementById('tab-recipes')?.classList.contains('hidden')) {
+        syncTopNavForRecipeCategory(selCat !== '全部' ? selCat : (state.recipeSubMode === '濾掛' ? '濾掛咖啡' : (state.recipeSubMode === 'all' ? '' : state.recipeSubMode)));
+      }
     }
 
     // Bundles (商品組合)
@@ -5770,18 +5817,27 @@
         state.recipeSubMode = subFilter || 'all';
         const qInp = document.getElementById('recSearch');
         const catSel = document.getElementById('recCategoryFilter');
+        const recCatInp = document.getElementById('recCategory');
         if (qInp) qInp.value = '';
-        if (catSel) catSel.value = '全部';
         if (subFilter === '濾掛') {
           document.querySelector('[data-tab="recipes-drip"]')?.classList.add('active');
+          if (catSel) catSel.value = '濾掛咖啡';
+          if (recCatInp && !document.getElementById('recId')?.value) recCatInp.value = '濾掛咖啡';
         } else if (subFilter === '咖啡豆') {
           document.querySelector('[data-tab="recipes-beans"]')?.classList.add('active');
+          if (catSel) catSel.value = '咖啡豆';
+          if (recCatInp && !document.getElementById('recId')?.value) recCatInp.value = '咖啡豆';
         } else if (subFilter === '現煮飲品') {
           document.querySelector('[data-tab="recipes-drinks"]')?.classList.add('active');
+          if (catSel) catSel.value = '現煮飲品';
+          if (recCatInp && !document.getElementById('recId')?.value) recCatInp.value = '現煮飲品';
         } else if (subFilter === '其他') {
           document.querySelector('[data-tab="recipes-other"]')?.classList.add('active');
+          if (catSel) catSel.value = '全部';
+          if (recCatInp && !document.getElementById('recId')?.value) recCatInp.value = '其他';
         } else {
           state.recipeSubMode = 'all';
+          if (catSel) catSel.value = '全部';
         }
         renderRecipes();
       } else {

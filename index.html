@@ -365,6 +365,7 @@
               <label class="block text-xs text-stone-500 mb-1">分類</label>
               <select id="ingCategory" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white">
                 <option value="咖啡豆">咖啡豆</option>
+                <option value="乳品/食材">乳品/食材</option>
                 <option value="乳品">乳品</option>
                 <option value="茶葉/粉類">茶葉/粉類</option>
                 <option value="糖漿/配料">糖漿/配料</option>
@@ -4664,6 +4665,25 @@
     }
 
     // Ingredients
+    const DEFAULT_ING_CATEGORIES = [
+      '咖啡豆', '乳品/食材', '乳品', '茶葉/粉類', '糖漿/配料', '烘焙/食材', '包材/耗材', '其他'
+    ];
+
+    function syncIngredientCategorySelect(preferredValue = '') {
+      const sel = document.getElementById('ingCategory');
+      if (!sel) return;
+      const existingCats = (state.data.ingredients || [])
+        .map(i => (i.category || '').trim())
+        .filter(Boolean);
+      const allCats = [...new Set([...DEFAULT_ING_CATEGORIES, ...existingCats])];
+      const currentVal = preferredValue || sel.value || '咖啡豆';
+      sel.innerHTML = allCats.map(c => {
+        const esc = String(c).replace(/"/g, '&quot;');
+        return `<option value="${esc}">${c}</option>`;
+      }).join('');
+      if (allCats.includes(currentVal)) sel.value = currentVal;
+    }
+
     window.renderIngredients = () => {
       const cats = ['全部', ...new Set(state.data.ingredients.map(i => i.category))];
       document.getElementById('ingCategoryPills').innerHTML = cats.map(c =>
@@ -4700,6 +4720,7 @@
       document.getElementById('ingName').value = i.name;
       document.getElementById('ingSupplier').value = i.supplier || '';
       document.getElementById('ingPurchaseDate').value = i.purchaseDate || '';
+      syncIngredientCategorySelect(i.category);
       document.getElementById('ingCategory').value = i.category;
       document.getElementById('ingPackPrice').value = i.packPrice;
       document.getElementById('ingPackQty').value = i.packQty;
@@ -4793,10 +4814,50 @@
       updateRecipePreview();
     };
 
-    window.addRecipeItemRow = (ingId = '', qty = '') => {
+    const ROAST_LOSS_MAP = {
+      light: { label: '淺焙 (13%)', loss: 13 },
+      medium: { label: '中焙 (16%)', loss: 16 },
+      med_dark: { label: '中深焙 (18.5%)', loss: 18.5 },
+      dark: { label: '深焙 (21%)', loss: 21 }
+    };
+
+    function getRoastYieldRatio(level) {
+      const cfg = ROAST_LOSS_MAP[level] || ROAST_LOSS_MAP.medium;
+      return Math.max(0.4, (100 - cfg.loss) / 100);
+    }
+
+    window.onRecipeRowRoastChange = (rowOrEl) => {
+      const row = rowOrEl.closest ? rowOrEl.closest('.recipe-item-row') : rowOrEl;
+      if (!row) return;
+      const cat = row.querySelector('.rec-item-cat')?.value || '';
+      const roastWrap = row.querySelector('.rec-roast-controls');
+      const qtyInp = row.querySelector('.rec-item-qty');
+      const isBean = cat.includes('咖啡豆') || cat.includes('豆');
+      if (roastWrap) roastWrap.classList.toggle('hidden', !isBean);
+      if (!isBean) {
+        if (qtyInp) qtyInp.readOnly = false;
+        updateRecipePreview();
+        return;
+      }
+      const level = row.querySelector('.rec-item-roast')?.value || 'medium';
+      const targetRoasted = Math.max(0, Number(row.querySelector('.rec-item-roasted-qty')?.value) || 0);
+      const yieldRatio = getRoastYieldRatio(level);
+      const neededGreen = targetRoasted / yieldRatio;
+      const hintEl = row.querySelector('.rec-roast-hint');
+      if (qtyInp) {
+        qtyInp.value = neededGreen ? neededGreen.toFixed(2).replace(/\.00$/, '') : '';
+        qtyInp.readOnly = true;
+      }
+      if (hintEl) {
+        hintEl.textContent = `得率 ${(yieldRatio * 100).toFixed(1)}% → 需生豆 ${neededGreen.toFixed(1)}g`;
+      }
+      updateRecipePreview();
+    };
+
+    window.addRecipeItemRow = (ingId = '', qty = '', roastLevel = 'medium', roastedTargetQty = '') => {
       const container = document.getElementById('recipeItemsContainer');
       const row = document.createElement('div');
-      row.className = 'flex flex-wrap sm:flex-nowrap gap-2 items-center recipe-item-row';
+      row.className = 'flex flex-wrap gap-2 items-center recipe-item-row p-2 rounded-xl border border-borderWarm/70 bg-stone-50/40';
 
       const cats = ['全部', ...new Set(state.data.ingredients.map(i => i.category))];
       const matchedIng = ingId ? state.data.ingredients.find(i => i.id === ingId) : null;
@@ -4818,23 +4879,47 @@
         return `<option value="${esc}" ${s === selectedSup ? 'selected' : ''}>${s}</option>`;
       }).join('');
 
+      const isBean = selectedCat.includes('咖啡豆') || selectedCat.includes('豆');
+      const level = ROAST_LOSS_MAP[roastLevel] ? roastLevel : 'medium';
+      const yieldRatio = getRoastYieldRatio(level);
+      const initialRoasted = roastedTargetQty !== '' ? roastedTargetQty : (isBean && Number(qty) > 0 ? (Number(qty) * yieldRatio).toFixed(1) : '');
+
+      const roastOpts = Object.entries(ROAST_LOSS_MAP).map(([k, cfg]) =>
+        `<option value="${k}" ${k === level ? 'selected' : ''}>${cfg.label}</option>`
+      ).join('');
+
       row.innerHTML = `
-        <select class="w-32 px-3 py-2 rounded-xl border border-borderWarm text-sm bg-coffee-soft/60 font-medium text-coffee rec-item-cat" onchange="onRecipeRowCategoryChange(this)">${catOpts}</select>
-        <select class="w-40 px-3 py-2 rounded-xl border border-borderWarm text-sm bg-amber-50/70 font-medium text-coffee rec-item-sup" onchange="onRecipeRowSupplierChange(this)">${supOpts}</select>
-        <select class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white rec-item-ing" onchange="updateRecipePreview()"></select>
-        <input type="number" step="0.01" min="0" placeholder="用量" value="${qty}" oninput="updateRecipePreview()" class="w-28 px-3 py-2 rounded-xl border border-borderWarm text-sm rec-item-qty" />
+        <select class="w-28 px-2.5 py-2 rounded-xl border border-borderWarm text-xs bg-coffee-soft/60 font-medium text-coffee rec-item-cat" onchange="onRecipeRowCategoryChange(this); onRecipeRowRoastChange(this);">${catOpts}</select>
+        <select class="w-36 px-2.5 py-2 rounded-xl border border-borderWarm text-xs bg-amber-50/70 font-medium text-coffee rec-item-sup" onchange="onRecipeRowSupplierChange(this)">${supOpts}</select>
+        <select class="flex-1 min-w-[150px] px-2.5 py-2 rounded-xl border border-borderWarm text-xs bg-white rec-item-ing" onchange="updateRecipePreview()"></select>
+        <div class="rec-roast-controls ${isBean ? 'flex' : 'hidden'} flex-wrap items-center gap-1.5 text-xs">
+          <select class="px-2 py-2 rounded-xl border border-borderWarm bg-white text-coffee rec-item-roast" onchange="onRecipeRowRoastChange(this)">${roastOpts}</select>
+          <input type="number" step="0.1" min="0" placeholder="熟豆量(g)" value="${initialRoasted}" oninput="onRecipeRowRoastChange(this)" class="w-24 px-2.5 py-2 rounded-xl border border-borderWarm bg-white font-mono rec-item-roasted-qty" />
+        </div>
+        <input type="number" step="0.01" min="0" placeholder="生豆/用量" value="${qty}" oninput="updateRecipePreview()" class="w-28 px-2.5 py-2 rounded-xl border border-borderWarm text-xs font-mono rec-item-qty ${isBean ? 'bg-stone-100 text-stone-700' : 'bg-white'}" ${isBean ? 'readonly' : ''} />
+        <span class="rec-roast-hint text-[11px] text-stone-500 font-mono min-w-[110px]"></span>
         <button type="button" onclick="this.parentElement.remove(); updateRecipePreview();" class="px-2.5 py-2 rounded-xl text-red-600 hover:bg-red-50 text-xs font-semibold">移除</button>
       `;
       container.appendChild(row);
       populateRecipeRowIngredients(row, selectedCat, selectedSup, ingId);
-      updateRecipePreview();
+      if (isBean && initialRoasted !== '') {
+        onRecipeRowRoastChange(row);
+      } else {
+        updateRecipePreview();
+      }
     };
 
     window.updateRecipePreview = () => {
-      const items = [...document.querySelectorAll('.recipe-item-row')].map(r => ({
-        ingId: r.querySelector('.rec-item-ing').value,
-        qty: Number(r.querySelector('.rec-item-qty').value) || 0
-      }));
+      const items = [...document.querySelectorAll('.recipe-item-row')].map(r => {
+        const cat = r.querySelector('.rec-item-cat')?.value || '';
+        const isBean = cat.includes('咖啡豆') || cat.includes('豆');
+        const roastLevel = r.querySelector('.rec-item-roast')?.value || 'medium';
+        const roastedTargetQty = Number(r.querySelector('.rec-item-roasted-qty')?.value) || 0;
+        const qty = Number(r.querySelector('.rec-item-qty').value) || 0;
+        return isBean
+          ? { ingId: r.querySelector('.rec-item-ing').value, qty, roastLevel, roastedTargetQty }
+          : { ingId: r.querySelector('.rec-item-ing').value, qty };
+      });
       const price = Number(document.getElementById('recPrice').value) || 0;
       const overhead = Number(document.getElementById('recOverhead').value) || 0;
       const { totalCost, profit, costRate } = calcRecipe({ items, price, overhead });
@@ -4865,7 +4950,7 @@
       const act = document.getElementById('recActive');
       if (act) act.checked = isRecipeActive(r);
       document.getElementById('recipeItemsContainer').innerHTML = '';
-      (r.items || []).forEach(it => addRecipeItemRow(it.ingId, it.qty));
+      (r.items || []).forEach(it => addRecipeItemRow(it.ingId, it.qty, it.roastLevel || 'medium', it.roastedTargetQty ?? ''));
       updateRecipePreview();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -5788,6 +5873,7 @@
       renderPricing();
       if (!document.getElementById('recipeItemsContainer').children.length) addRecipeItemRow();
       if (!document.getElementById('bundleItemsContainer').children.length) addBundleItemRow();
+      syncIngredientCategorySelect();
     }
 
     renderAll();

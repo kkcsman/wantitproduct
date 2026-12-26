@@ -323,7 +323,7 @@
             <h2 class="text-base font-bold text-coffee">新增 / 編輯食材</h2>
             <button onclick="resetIngredientForm()" class="text-xs text-stone-500 hover:text-coffee underline">清空表單</button>
           </div>
-          <form id="ingredientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3 items-end">
+          <form id="ingredientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-9 gap-3 items-end">
             <input type="hidden" id="ingId" />
             <div>
               <label class="block text-xs text-stone-500 mb-1">分類</label>
@@ -363,6 +363,10 @@
                 <input id="ingUnit" required placeholder="g" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
               </div>
             </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">備註</label>
+              <input id="ingNote" placeholder="例如：淺焙、含運、批號" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm" />
+            </div>
             <button type="submit" class="py-2 px-4 rounded-xl bg-coffee hover:bg-coffee-dark text-white text-sm font-semibold transition">儲存食材</button>
           </form>
         </div>
@@ -383,6 +387,7 @@
                   <th class="py-2 px-3 text-right">進貨價</th>
                   <th class="py-2 px-3 text-right">包裝規格</th>
                   <th class="py-2 px-3 text-right">單位成本</th>
+                  <th class="py-2 px-3">備註</th>
                   <th class="py-2 pl-3 text-right">操作</th>
                 </tr>
               </thead>
@@ -4593,7 +4598,7 @@
       const q = (document.getElementById('ingSearch').value || '').toLowerCase();
       const rows = state.data.ingredients.filter(i =>
         (state.ingFilter === '全部' || i.category === state.ingFilter) &&
-        (i.name.toLowerCase().includes(q) || (i.supplier || '').toLowerCase().includes(q) || (i.purchaseDate || '').includes(q))
+        (i.name.toLowerCase().includes(q) || (i.supplier || '').toLowerCase().includes(q) || (i.purchaseDate || '').includes(q) || (i.note || '').toLowerCase().includes(q))
       );
       document.getElementById('ingredientsTableBody').innerHTML = rows.map(i => `
         <tr>
@@ -4604,11 +4609,12 @@
           <td class="py-2.5 px-3 text-right">$${fmt(i.packPrice)}</td>
           <td class="py-2.5 px-3 text-right">${fmt(i.packQty)} ${i.unit}</td>
           <td class="py-2.5 px-3 text-right font-mono">$${getUnitCost(i).toFixed(3)} / ${i.unit}</td>
+          <td class="py-2.5 px-3 text-stone-500 text-xs max-w-[180px] truncate" title="${(i.note || '').replace(/"/g, '&quot;')}">${i.note || '—'}</td>
           <td class="py-2.5 pl-3 text-right space-x-2">
             <button onclick="editIngredient('${i.id}')" class="text-xs text-coffee hover:underline">編輯</button>
             <button onclick="deleteIngredient('${i.id}')" class="text-xs text-red-600 hover:underline">刪除</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="8" class="py-6 text-center text-stone-400">沒有符合的食材</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="9" class="py-6 text-center text-stone-400">沒有符合的食材</td></tr>';
     };
 
     window.stateSetIngFilter = (c) => { state.ingFilter = c; renderIngredients(); };
@@ -4624,6 +4630,7 @@
       document.getElementById('ingPackPrice').value = i.packPrice;
       document.getElementById('ingPackQty').value = i.packQty;
       document.getElementById('ingUnit').value = i.unit;
+      document.getElementById('ingNote').value = i.note || '';
     };
 
     window.deleteIngredient = (id) => {
@@ -4652,7 +4659,8 @@
         category: document.getElementById('ingCategory').value,
         packPrice: Number(document.getElementById('ingPackPrice').value),
         packQty: Number(document.getElementById('ingPackQty').value),
-        unit: document.getElementById('ingUnit').value.trim()
+        unit: document.getElementById('ingUnit').value.trim(),
+        note: document.getElementById('ingNote').value.trim()
       };
       const idx = state.data.ingredients.findIndex(x => x.id === id);
       const prevIng = idx >= 0 ? state.data.ingredients[idx] : null;

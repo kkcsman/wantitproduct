@@ -572,9 +572,10 @@
 
         <div class="card p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <h3 class="text-sm font-bold text-coffee">已建立禮盒／組合</h3>
               <span id="bundlesCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-coffee-soft text-coffee"></span>
+              <button type="button" onclick="importGiftRecipesToBundles()" class="px-2.5 py-1 rounded-lg border border-borderWarm bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900">匯入配方禮盒明細</button>
             </div>
             <div class="inline-flex rounded-xl border border-borderWarm bg-coffee-soft/50 p-0.5 text-xs" id="bunStatusFilterGroup">
               <button type="button" data-status="all" onclick="setBundleStatusFilter('all')" class="pill-btn active px-2.5 py-1 rounded-lg font-medium bun-status-btn">全部</button>
@@ -4333,10 +4334,11 @@
         if (snap.exists()) {
           const d = snap.val();
           if (Array.isArray(d.ingredients) && Array.isArray(d.recipes)) {
+            const loadedBundles = Array.isArray(d.bundles) ? d.bundles : [];
             state.data = {
               ingredients: d.ingredients,
               recipes: d.recipes,
-              bundles: Array.isArray(d.bundles) ? d.bundles : [],
+              bundles: loadedBundles.map(b => ({ active: true, ...b })),
               changeLogs: Array.isArray(d.changeLogs) ? d.changeLogs : [],
               recipeHistory: (d.recipeHistory && typeof d.recipeHistory === 'object') ? d.recipeHistory : {}
             };
@@ -5487,6 +5489,46 @@
       renderBundles();
     };
 
+    window.importGiftRecipesToBundles = () => {
+      if (!Array.isArray(state.data.bundles)) state.data.bundles = [];
+      const giftRecipes = (state.data.recipes || []).filter(r =>
+        String(r.category || '').includes('禮盒') || String(r.name || '').includes('禮盒')
+      );
+      if (!giftRecipes.length) {
+        alert('配方中沒有找到禮盒組合項目。');
+        return;
+      }
+      let added = 0;
+      giftRecipes.forEach(r => {
+        const mappedId = 'bun_from_' + r.id;
+        if (state.data.bundles.some(b => b.id === mappedId)) return;
+        const ingItems = (r.items || []).map(it => {
+          const ing = (state.data.ingredients || []).find(i => i.id === it.ingId);
+          return ing ? `${ing.name} ×${fmt(it.qty)}${ing.unit || ''}` : '';
+        }).filter(Boolean);
+        state.data.bundles.push({
+          id: mappedId,
+          name: `${r.sheet || r.name}（配方匯入）`,
+          category: '禮盒組合',
+          price: Number(r.price) || 0,
+          overhead: Number(r.overhead) || 0,
+          active: r.active !== false,
+          items: [],
+          sourceRecipeId: r.id,
+          sourceDetailSummary: ingItems.join('、')
+        });
+        added++;
+      });
+      if (!added) {
+        alert('配方禮盒明細已經全部匯入過了。');
+        return;
+      }
+      appendChangeLog('bundle', '匯入配方禮盒', 'gift_recipes', `匯入 ${added} 款禮盒`, ['已帶入配方明細摘要']);
+      saveCloud();
+      renderBundles();
+      alert(`已匯入 ${added} 款禮盒組合至「已建立禮盒／組合」。`);
+    };
+
     function renderBundles() {
       const list = state.data.bundles || [];
       const stFilter = state.bundleStatusFilter || 'all';
@@ -5502,11 +5544,27 @@
       if (badgeEl) badgeEl.textContent = `${filtered.length} / ${list.length} 款`;
       document.getElementById('bundlesCardList').innerHTML = filtered.map(b => {
         const active = isBundleActive(b);
-        const { totalCost, profit, costRate, originalTotalPrice } = calcBundle(b);
-        const detailText = (b.items || []).map(it => {
+        let { totalCost, profit, costRate, originalTotalPrice } = calcBundle(b);
+        let detailText = (b.items || []).map(it => {
           const rec = state.data.recipes.find(r => r.id === it.recId);
           return rec ? `${rec.name} ×${it.qty}` : '';
         }).filter(Boolean).join('、');
+
+        if (!detailText && b.sourceRecipeId) {
+          const srcRec = (state.data.recipes || []).find(r => r.id === b.sourceRecipeId);
+          if (srcRec) {
+            const rc = calcRecipe(srcRec);
+            totalCost = rc.totalCost;
+            profit = (Number(b.price) || 0) - totalCost;
+            costRate = (Number(b.price) || 0) > 0 ? (totalCost / Number(b.price)) * 100 : 0;
+            originalTotalPrice = Number(srcRec.price) || 0;
+            detailText = b.sourceDetailSummary || (srcRec.items || []).map(it => {
+              const ing = (state.data.ingredients || []).find(i => i.id === it.ingId);
+              return ing ? `${ing.name} ×${fmt(it.qty)}${ing.unit || ''}` : '';
+            }).filter(Boolean).join('、');
+          }
+        }
+
         const statusBadge = active
           ? '<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 border border-emerald-200">上架中</span>'
           : '<span class="px-2 py-0.5 rounded-full text-xs bg-stone-200 text-stone-600">已下架</span>';
@@ -5522,7 +5580,7 @@
               </div>
               <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${costRate > 38 ? 'bg-red-50 text-red-700' : 'bg-coffee-soft text-coffee'}">${costRate.toFixed(1)}%</span>
             </div>
-            <div class="text-xs text-stone-500 truncate" title="${detailText}">內容：${detailText || '—'}</div>
+            <div class="text-xs text-stone-500 leading-relaxed" title="${detailText}">內容：${detailText || '尚未掛載單品（可點「編輯」加入或按「匯入配方禮盒明細」）'}</div>
             <div class="text-xs text-stone-600 flex justify-between border-t border-borderWarm pt-2">
               <span>總成本 $${totalCost.toFixed(1)}</span>
               <span class="text-emerald-700 font-semibold">毛利 $${profit.toFixed(1)}</span>

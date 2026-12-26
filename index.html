@@ -360,10 +360,10 @@
           </div>
           <form id="ingredientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-9 gap-3 items-end">
             <input type="hidden" id="ingId" />
-            <div>
-              <label class="block text-xs text-stone-500 mb-1">分類（可自由輸入）</label>
-              <input id="ingCategory" list="ingCategoryList" required placeholder="選擇或輸入新分類" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white" />
-              <datalist id="ingCategoryList"></datalist>
+            <div class="space-y-1">
+              <label class="block text-xs text-stone-500">分類（可選全部或自訂）</label>
+              <select id="ingCategory" onchange="onIngCategorySelectChange()" class="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white"></select>
+              <input id="ingCategoryCustom" type="text" placeholder="輸入新分類名稱..." class="hidden w-full px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-amber-50/60" />
             </div>
             <div class="lg:col-span-2">
               <label class="block text-xs text-stone-500 mb-1">食材名稱</label>
@@ -4659,24 +4659,47 @@
     }
 
     // Ingredients
+    function getAllIngredientCategories() {
+      const fromIngs = (state.data.ingredients || []).map(i => (i.category || '').trim()).filter(Boolean);
+      const fromPills = Array.from(document.querySelectorAll('#ingCategoryPills button'))
+        .map(b => (b.textContent || '').trim())
+        .filter(t => t && t !== '全部');
+      return [...new Set([...fromIngs, ...fromPills])];
+    }
+
     function syncIngredientCategorySelect(preferredValue = '') {
-      const dl = document.getElementById('ingCategoryList');
-      const inp = document.getElementById('ingCategory');
-      const actualCats = [...new Set(
-        (state.data.ingredients || [])
-          .map(i => (i.category || '').trim())
-          .filter(Boolean)
-      )];
-      if (dl) {
-        dl.innerHTML = actualCats.map(c => {
-          const esc = String(c).replace(/"/g, '&quot;');
-          return `<option value="${esc}"></option>`;
-        }).join('');
-      }
-      if (inp && preferredValue) {
-        inp.value = preferredValue;
+      const sel = document.getElementById('ingCategory');
+      const customInp = document.getElementById('ingCategoryCustom');
+      if (!sel) return;
+      const actualCats = getAllIngredientCategories();
+      const target = (preferredValue || '').trim();
+      const options = [
+        ...actualCats,
+        ...(target && !actualCats.includes(target) ? [target] : []),
+        '__custom__'
+      ];
+      sel.innerHTML = options.map(c => {
+        if (c === '__custom__') return '<option value="__custom__">+ 自訂新分類...</option>';
+        const esc = String(c).replace(/"/g, '&quot;');
+        return `<option value="${esc}">${c}</option>`;
+      }).join('');
+      if (target) {
+        sel.value = target;
+        if (customInp) { customInp.classList.add('hidden'); customInp.value = ''; }
+      } else if (!sel.value || sel.value === '__custom__') {
+        sel.value = actualCats[0] || '__custom__';
+        onIngCategorySelectChange();
       }
     }
+
+    window.onIngCategorySelectChange = () => {
+      const sel = document.getElementById('ingCategory');
+      const customInp = document.getElementById('ingCategoryCustom');
+      if (!sel || !customInp) return;
+      const isCustom = sel.value === '__custom__';
+      customInp.classList.toggle('hidden', !isCustom);
+      if (isCustom) customInp.focus();
+    };
 
     window.changeIngredientCategory = (id) => {
       const ing = (state.data.ingredients || []).find(x => x.id === id);
@@ -4725,6 +4748,7 @@
         (state.ingFilter === '全部' || i.category === state.ingFilter) &&
         (i.name.toLowerCase().includes(q) || (i.supplier || '').toLowerCase().includes(q) || (i.purchaseDate || '').includes(q) || (i.note || '').toLowerCase().includes(q))
       );
+      syncIngredientCategorySelect(document.getElementById('ingId')?.value ? document.getElementById('ingCategory')?.value : '');
       document.getElementById('ingredientsTableBody').innerHTML = rows.map(i => `
         <tr>
           <td class="py-2.5 pr-3 text-stone-500">${i.category}</td>
@@ -4753,7 +4777,6 @@
       document.getElementById('ingSupplier').value = i.supplier || '';
       document.getElementById('ingPurchaseDate').value = i.purchaseDate || '';
       syncIngredientCategorySelect(i.category);
-      document.getElementById('ingCategory').value = i.category;
       document.getElementById('ingPackPrice').value = i.packPrice;
       document.getElementById('ingPackQty').value = i.packQty;
       document.getElementById('ingUnit').value = i.unit;
@@ -4772,6 +4795,9 @@
     window.resetIngredientForm = () => {
       document.getElementById('ingredientForm').reset();
       document.getElementById('ingId').value = '';
+      const customInp = document.getElementById('ingCategoryCustom');
+      if (customInp) { customInp.classList.add('hidden'); customInp.value = ''; }
+      syncIngredientCategorySelect();
       document.getElementById('ingPurchaseDate').value = new Date().toISOString().slice(0, 10);
     };
 
@@ -4783,7 +4809,13 @@
         name: document.getElementById('ingName').value.trim(),
         supplier: document.getElementById('ingSupplier').value.trim(),
         purchaseDate: document.getElementById('ingPurchaseDate').value || '',
-        category: (document.getElementById('ingCategory').value || '').trim() || '未分類',
+        category: (() => {
+          const selVal = (document.getElementById('ingCategory').value || '').trim();
+          if (selVal === '__custom__') {
+            return (document.getElementById('ingCategoryCustom')?.value || '').trim() || '未分類';
+          }
+          return selVal || '未分類';
+        })(),
         packPrice: Number(document.getElementById('ingPackPrice').value),
         packQty: Number(document.getElementById('ingPackQty').value),
         unit: document.getElementById('ingUnit').value.trim(),

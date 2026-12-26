@@ -446,11 +446,11 @@
               <span id="recipesCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-coffee-soft text-coffee"></span>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-              <select id="recStatusFilter" onchange="renderRecipes()" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white">
-                <option value="all">全部狀態</option>
-                <option value="active">僅上架</option>
-                <option value="inactive">僅下架</option>
-              </select>
+              <div class="inline-flex rounded-xl border border-borderWarm bg-coffee-soft/50 p-0.5 text-xs" id="recStatusFilterGroup">
+                <button type="button" data-status="all" onclick="setRecipeStatusFilter('all')" class="pill-btn active px-2.5 py-1 rounded-lg font-medium rec-status-btn">全部</button>
+                <button type="button" data-status="active" onclick="setRecipeStatusFilter('active')" class="pill-btn px-2.5 py-1 rounded-lg font-medium rec-status-btn">僅上架</button>
+                <button type="button" data-status="inactive" onclick="setRecipeStatusFilter('inactive')" class="pill-btn px-2.5 py-1 rounded-lg font-medium rec-status-btn">僅下架</button>
+              </div>
               <select id="recCategoryFilter" onchange="renderRecipes()" class="px-3 py-1.5 rounded-xl border border-borderWarm text-xs bg-white">
                 <option value="全部">全部分類</option>
               </select>
@@ -4191,6 +4191,7 @@
       pricingSource: 'all',
       dashboardDiscount: 100,
       rankCategory: '全部',
+      recipeStatusFilter: 'all',
       authMode: 'login'
     };
 
@@ -4858,6 +4859,11 @@
       renderAll();
     };
 
+    window.setRecipeStatusFilter = (status) => {
+      state.recipeStatusFilter = ['all', 'active', 'inactive'].includes(status) ? status : 'all';
+      renderRecipes();
+    };
+
     function renderRecipes() {
       const allRecipes = state.data.recipes || [];
       const catSel = document.getElementById('recCategoryFilter');
@@ -4897,7 +4903,10 @@
       const countBadge = document.getElementById('recipesCountBadge');
       if (countBadge) countBadge.textContent = `${filtered.length} / ${allRecipes.length} 款`;
 
-      const stFilter = document.getElementById('recStatusFilter')?.value || 'all';
+      const stFilter = state.recipeStatusFilter || 'all';
+      document.querySelectorAll('.rec-status-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.status === stFilter);
+      });
       const filteredByStatus = filtered.filter(r => {
         if (stFilter === 'active') return isRecipeActive(r);
         if (stFilter === 'inactive') return !isRecipeActive(r);

@@ -5259,20 +5259,58 @@
     }
 
     // Bundles (商品組合)
+    function getRecipeCategoryLabel(rec) {
+      const cat = (rec?.category || '').trim();
+      const name = (rec?.name || '').trim();
+      const sheet = (rec?.sheet || '').trim();
+      if (cat.includes('濾掛') || name.includes('濾掛') || sheet.includes('濾掛')) return '濾掛咖啡';
+      return cat || '未分類';
+    }
+
+    function populateBundleRowRecipes(row, cat, selectedRecId = '') {
+      const recSelect = row.querySelector('.bun-item-rec');
+      const recs = state.data.recipes || [];
+      const filtered = cat === '全部'
+        ? recs
+        : recs.filter(r => getRecipeCategoryLabel(r) === cat || (r.category || '').trim() === cat);
+      recSelect.innerHTML = filtered.length
+        ? filtered.map(r => {
+            const c = calcRecipe(r).totalCost;
+            return `<option value="${r.id}" ${r.id === selectedRecId ? 'selected' : ''}>${r.name} (單價 $${fmt(r.price)} / 成本 $${c.toFixed(1)})</option>`;
+          }).join('')
+        : '<option value="">此類別無商品</option>';
+    }
+
+    window.onBundleRowCategoryChange = (catSelect) => {
+      const row = catSelect.closest('.bundle-item-row');
+      if (!row) return;
+      populateBundleRowRecipes(row, catSelect.value);
+      updateBundlePreview();
+    };
+
     window.addBundleItemRow = (recId = '', qty = 1) => {
       const container = document.getElementById('bundleItemsContainer');
       const row = document.createElement('div');
       row.className = 'flex flex-wrap sm:flex-nowrap gap-2 items-center bundle-item-row';
-      const opts = state.data.recipes.map(r => {
-        const c = calcRecipe(r).totalCost;
-        return `<option value="${r.id}" ${r.id === recId ? 'selected' : ''}>${r.name} (單價 $${fmt(r.price)} / 成本 $${c.toFixed(1)})</option>`;
+
+      const recs = state.data.recipes || [];
+      const cats = ['全部', ...new Set(recs.map(r => getRecipeCategoryLabel(r)))];
+      const matchedRec = recId ? recs.find(r => r.id === recId) : null;
+      const selectedCat = matchedRec ? getRecipeCategoryLabel(matchedRec) : (cats.includes('咖啡豆') ? '咖啡豆' : '全部');
+
+      const catOpts = cats.map(c => {
+        const esc = String(c).replace(/"/g, '&quot;');
+        return `<option value="${esc}" ${c === selectedCat ? 'selected' : ''}>${c}</option>`;
       }).join('');
+
       row.innerHTML = `
-        <select class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white bun-item-rec" onchange="updateBundlePreview()">${opts || '<option value="">請先建立商品配方</option>'}</select>
+        <select class="w-36 px-3 py-2 rounded-xl border border-borderWarm text-sm bg-coffee-soft/60 font-medium text-coffee bun-item-cat" onchange="onBundleRowCategoryChange(this)">${catOpts}</select>
+        <select class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-borderWarm text-sm bg-white bun-item-rec" onchange="updateBundlePreview()"></select>
         <input type="number" step="1" min="1" placeholder="數量" value="${qty}" oninput="updateBundlePreview()" class="w-24 px-3 py-2 rounded-xl border border-borderWarm text-sm bun-item-qty" />
         <button type="button" onclick="this.parentElement.remove(); updateBundlePreview();" class="px-2.5 py-2 rounded-xl text-red-600 hover:bg-red-50 text-xs font-semibold">移除</button>
       `;
       container.appendChild(row);
+      populateBundleRowRecipes(row, selectedCat, recId);
       updateBundlePreview();
     };
 

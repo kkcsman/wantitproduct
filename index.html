@@ -203,7 +203,7 @@
           <button type="button" data-tab="recipes-beans" onclick="switchLauncherTab('recipes', '咖啡豆')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">熟豆管理</button>
           <button type="button" data-tab="recipes-drip" onclick="switchLauncherTab('recipes', '濾掛')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">濾掛管理</button>
           <button type="button" data-tab="recipes-drinks" onclick="switchLauncherTab('recipes', '現煮飲品')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">飲品管理</button>
-          <button type="button" data-tab="bundles" onclick="switchLauncherTab('bundles', 'all')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">禮盒管理</button>
+          <button type="button" data-tab="bundles" onclick="switchLauncherTab('bundles', 'all')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">禮盒管理／組合</button>
           <button type="button" data-tab="recipes-other" onclick="switchLauncherTab('recipes', '其他')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">其他商品</button>
           <button type="button" data-tab="ingredients" onclick="switchLauncherTab('ingredients', 'all')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white/10 text-white hover:bg-white/20">原物料管理</button>
 
@@ -527,7 +527,7 @@
       <section id="tab-bundles" class="hidden space-y-4">
         <div class="card p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-coffee">新增 / 編輯商品組合（禮盒 / 套餐）</h2>
+            <h2 class="text-base font-bold text-coffee">禮盒管理與組合設定（新增 / 編輯）</h2>
             <button onclick="resetBundleForm()" class="text-xs text-stone-500 hover:text-coffee underline">建立新組合</button>
           </div>
           <form id="bundleForm" class="space-y-4">
@@ -5285,24 +5285,31 @@
       return cat || '未分類';
     }
 
+    function getActiveBundleCandidateRecipes(selectedRecId = '') {
+      const recs = state.data.recipes || [];
+      return recs.filter(r => isRecipeActive(r) || (selectedRecId && r.id === selectedRecId));
+    }
+
     function populateBundleRowRecipes(row, cat, selectedRecId = '') {
       const recSelect = row.querySelector('.bun-item-rec');
-      const recs = state.data.recipes || [];
+      const recs = getActiveBundleCandidateRecipes(selectedRecId);
       const filtered = cat === '全部'
         ? recs
         : recs.filter(r => getRecipeCategoryLabel(r) === cat || (r.category || '').trim() === cat);
       recSelect.innerHTML = filtered.length
         ? filtered.map(r => {
             const c = calcRecipe(r).totalCost;
-            return `<option value="${r.id}" ${r.id === selectedRecId ? 'selected' : ''}>${r.name} (單價 $${fmt(r.price)} / 成本 $${c.toFixed(1)})</option>`;
+            const inactiveTag = isRecipeActive(r) ? '' : ' [已下架]';
+            return `<option value="${r.id}" ${r.id === selectedRecId ? 'selected' : ''}>${r.name}${inactiveTag} (單價 $${fmt(r.price)} / 成本 $${c.toFixed(1)})</option>`;
           }).join('')
-        : '<option value="">此類別無商品</option>';
+        : '<option value="">此類別無上架中商品</option>';
     }
 
     window.onBundleRowCategoryChange = (catSelect) => {
       const row = catSelect.closest('.bundle-item-row');
       if (!row) return;
-      populateBundleRowRecipes(row, catSelect.value);
+      const curRecId = row.querySelector('.bun-item-rec')?.value || '';
+      populateBundleRowRecipes(row, catSelect.value, curRecId);
       updateBundlePreview();
     };
 
@@ -5311,7 +5318,7 @@
       const row = document.createElement('div');
       row.className = 'flex flex-wrap sm:flex-nowrap gap-2 items-center bundle-item-row';
 
-      const recs = state.data.recipes || [];
+      const recs = getActiveBundleCandidateRecipes(recId);
       const cats = ['全部', ...new Set(recs.map(r => getRecipeCategoryLabel(r)))];
       const matchedRec = recId ? recs.find(r => r.id === recId) : null;
       const selectedCat = matchedRec ? getRecipeCategoryLabel(matchedRec) : (cats.includes('咖啡豆') ? '咖啡豆' : '全部');

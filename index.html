@@ -169,7 +169,7 @@
       <div class="forest-hero p-6 sm:p-8 text-white space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-5">
           <div>
-            <div class="text-xs tracking-[0.2em] uppercase text-[#C8B48C] font-medium">WANTIT COFFEE · V4.0</div>
+            <div class="text-xs tracking-[0.2em] uppercase text-[#C8B48C] font-medium">WANTIT COFFEE · V4.1</div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">丸義咖啡</h1>
             <p class="text-base sm:text-lg text-white/90 font-medium mt-0.5">智慧成本與定價管理系統</p>
           </div>
@@ -4417,7 +4417,7 @@
               };
               ROAST_LOSS_MAP.light.loss = Number(state.settings.roastLoss.light ?? 15);
               ROAST_LOSS_MAP.medium.loss = Number(state.settings.roastLoss.medium ?? 20);
-              ROAST_LOSS_MAP.med_dark.loss = Number(state.settings.roastLoss.med_dark ?? 25);
+              syncRoastLossMapFromSettings();
             }
             saveLocal();
           }
@@ -5054,6 +5054,33 @@
       medium: { label: '中焙 (20%)', loss: 20 },
       med_dark: { label: '中深焙 (25%)', loss: 25 }
     };
+
+    function syncRoastLossMapFromSettings() {
+      const rl = state.settings?.roastLoss || { light: 15, medium: 20, med_dark: 25 };
+      const light = Number(rl.light ?? 15);
+      const medium = Number(rl.medium ?? 20);
+      const medDark = Number(rl.med_dark ?? 25);
+      ROAST_LOSS_MAP.light.loss = light;
+      ROAST_LOSS_MAP.light.label = `淺焙 (${light}%)`;
+      ROAST_LOSS_MAP.medium.loss = medium;
+      ROAST_LOSS_MAP.medium.label = `中焙 (${medium}%)`;
+      ROAST_LOSS_MAP.med_dark.loss = medDark;
+      ROAST_LOSS_MAP.med_dark.label = `中深焙 (${medDark}%)`;
+    }
+
+    function refreshRecipeRoastDropdowns(recalcRows = true) {
+      syncRoastLossMapFromSettings();
+      document.querySelectorAll('.recipe-item-row').forEach(row => {
+        const sel = row.querySelector('.rec-item-roast');
+        if (!sel) return;
+        const curVal = sel.value || 'medium';
+        sel.innerHTML = Object.entries(ROAST_LOSS_MAP).map(([k, cfg]) =>
+          `<option value="${k}" ${k === curVal ? 'selected' : ''}>${cfg.label}</option>`
+        ).join('');
+        sel.value = ROAST_LOSS_MAP[curVal] ? curVal : 'medium';
+        if (recalcRows) onRecipeRowRoastChange(row);
+      });
+    }
 
     function getRoastYieldRatio(level) {
       const cfg = ROAST_LOSS_MAP[level] || ROAST_LOSS_MAP.medium;
@@ -6451,6 +6478,7 @@
         `焙度失重基準：淺${lossMap.light}% / 中${lossMap.medium}% / 中深${lossMap.med_dark}%`,
         '不覆蓋既有歷史快照'
       ]);
+      refreshRecipeRoastDropdowns(true);
       saveCloud();
       renderAll();
       alert(`已完成既有配方焙度同步：更新 ${updatedRecipes} 筆配方、檢視 ${updatedItems} 筆豆料明細（既有歷史快照保留不變）。`);
@@ -6461,9 +6489,8 @@
       const medium = Math.max(0, Math.min(60, Number(document.getElementById('cfgRoastMedium')?.value) || 20));
       const med_dark = Math.max(0, Math.min(60, Number(document.getElementById('cfgRoastMedDark')?.value) || 25));
       state.settings.roastLoss = { light, medium, med_dark };
-      ROAST_LOSS_MAP.light.loss = light;
-      ROAST_LOSS_MAP.medium.loss = medium;
-      ROAST_LOSS_MAP.med_dark.loss = med_dark;
+      state.settings.roastLoss = { light, medium, med_dark };
+      refreshRecipeRoastDropdowns(true);
       appendChangeLog('settings', '更新失重率', 'roastLoss', `淺${light}% / 中${medium}% / 中深${med_dark}%`, ['僅套用於新計算與新快照']);
       saveLocal();
       renderAll();
@@ -6526,6 +6553,7 @@
       if (!document.getElementById('bundleItemsContainer').children.length) addBundleItemRow();
       syncIngredientCategorySelect();
       syncCategoryDropdowns();
+      refreshRecipeRoastDropdowns(false);
       renderSettings();
     }
 

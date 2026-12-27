@@ -169,7 +169,7 @@
       <div class="forest-hero p-6 sm:p-8 text-white space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-5">
           <div>
-            <div class="text-xs tracking-[0.2em] uppercase text-[#C8B48C] font-medium">WANTIT COFFEE · V3.2</div>
+            <div class="text-xs tracking-[0.2em] uppercase text-[#C8B48C] font-medium">WANTIT COFFEE · V3.9</div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">丸義咖啡</h1>
             <p class="text-base sm:text-lg text-white/90 font-medium mt-0.5">智慧成本與定價管理系統</p>
           </div>
@@ -5974,7 +5974,7 @@
 
 
     window.switchLauncherTab = (tab, subFilter = 'all') => {
-      ['dashboard', 'ingredients', 'recipes', 'bundles', 'pricing'].forEach(t => {
+      ['dashboard', 'ingredients', 'recipes', 'bundles', 'pricing', 'settings'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -6352,6 +6352,26 @@
       renderRecipes();
     };
 
+
+    window.renameSystemCategory = (kind, oldName) => {
+      const nextRaw = prompt(`重新命名「${oldName}」：`, oldName);
+      if (nextRaw === null) return;
+      const nextName = nextRaw.trim();
+      if (!nextName || nextName === oldName) return;
+      const isRec = kind === 'recipe';
+      if (isRec) {
+        state.settings.recipeCategories = (state.settings.recipeCategories || []).map(c => c === oldName ? nextName : c);
+        (state.data.recipes || []).forEach(r => { if ((r.category || '').trim() === oldName) r.category = nextName; });
+        (state.data.bundles || []).forEach(b => { if ((b.category || '').trim() === oldName) b.category = nextName; });
+      } else {
+        state.settings.ingredientCategories = (state.settings.ingredientCategories || []).map(c => c === oldName ? nextName : c);
+        (state.data.ingredients || []).forEach(i => { if ((i.category || '').trim() === oldName) i.category = nextName; });
+      }
+      appendChangeLog('settings', '重新命名類別', kind, `${oldName} → ${nextName}`, ['已同步更新使用中項目']);
+      saveCloud();
+      renderAll();
+    };
+
     window.deleteSystemCategory = (kind, catName) => {
       const isRec = kind === 'recipe';
       const usedCount = isRec
@@ -6418,12 +6438,18 @@
       const renderList = (elId, kind, cats) => {
         const el = document.getElementById(elId);
         if (!el) return;
-        el.innerHTML = (cats || []).map(c => `
-          <div class="px-3 py-2 flex items-center justify-between gap-2">
-            <span class="font-medium text-coffee">${c}</span>
-            <button type="button" onclick="deleteSystemCategory('${kind}', '${String(c).replace(/'/g, "\'")}')" class="text-red-600 hover:underline">刪除／轉移</button>
-          </div>
-        `).join('') || '<div class="p-3 text-stone-400">尚無類別</div>';
+        el.innerHTML = (cats || []).map(c => {
+          const enc = encodeURIComponent(String(c));
+          return `
+            <div class="px-3 py-2 flex items-center justify-between gap-2">
+              <span class="font-medium text-coffee">${c}</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="renameSystemCategory('${kind}', decodeURIComponent('${enc}'))" class="text-coffee hover:underline">改名</button>
+                <button type="button" onclick="deleteSystemCategory('${kind}', decodeURIComponent('${enc}'))" class="text-red-600 hover:underline">刪除／轉移</button>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="p-3 text-stone-400">尚無類別</div>';
       };
       renderList('systemRecipeCatList', 'recipe', state.settings.recipeCategories);
       renderList('systemIngCatList', 'ingredient', state.settings.ingredientCategories);

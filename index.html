@@ -169,7 +169,7 @@
       <div class="forest-hero p-6 sm:p-8 text-white space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-5">
           <div>
-            <div class="text-xs tracking-[0.2em] uppercase text-[#C8B48C] font-medium">WANTIT COFFEE · V3.9</div>
+            <div class="text-xs tracking-[0.2em] uppercase text-[#C8B48C] font-medium">WANTIT COFFEE · V4.0</div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">丸義咖啡</h1>
             <p class="text-base sm:text-lg text-white/90 font-medium mt-0.5">智慧成本與定價管理系統</p>
           </div>
@@ -695,7 +695,7 @@
               <h2 class="text-base font-bold text-coffee">系統設定｜焙度失重率設定</h2>
               <p class="text-xs text-stone-500 mt-0.5">調整各焙度失重率（僅影響新計算與新快照，不會覆蓋既有歷史快照）</p>
             </div>
-            <button type="button" onclick="saveRoastLossSettings()" class="px-4 py-2 rounded-xl bg-coffee text-white text-xs font-semibold">儲存焙度失重率</button>
+            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="syncExistingRecipesRoast()" class="px-3.5 py-2 rounded-xl border border-borderWarm bg-coffee-soft text-coffee text-xs font-semibold hover:bg-borderWarm transition">同步既有配方焙度</button><button type="button" onclick="saveRoastLossSettings()" class="px-4 py-2 rounded-xl bg-coffee text-white text-xs font-semibold">儲存焙度失重率</button></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div class="soft-panel p-4 space-y-1.5">
@@ -4535,15 +4535,25 @@
       return ing.packQty > 0 ? ing.packPrice / ing.packQty : 0;
     }
 
-    function getEffectiveIngredientUnitCost(ing, recItem = null) {
+    function inferRoastLevelFromText(text = '') {
+      const s = String(text || '');
+      if (s.includes('中深') || s.includes('深焙') || s.includes('曼特寧') || s.includes('黃金曼巴')) return 'med_dark';
+      if (s.includes('淺焙') || s.includes('耶加') || s.includes('藝伎') || s.includes('茉莉') || s.includes('花香')) return 'light';
+      return 'medium';
+    }
+
+    function getEffectiveIngredientUnitCost(ing, recItem = null, recipeContext = null) {
       const baseUnit = getUnitCost(ing);
       const defectRate = Math.max(0, Math.min(90, Number(ing.defectRate) || 0));
       const stage = ing.defectStage || 'pre_roast';
       const defectFactor = defectRate > 0 ? 1 / (1 - defectRate / 100) : 1;
 
-      if (recItem && recItem.roastLevel && (ing.category || '').includes('豆')) {
+      const isBeanIng = (ing.category || '').includes('豆') || (ing.name || '').includes('豆');
+      const roastLevel = (recItem && recItem.roastLevel) || (recipeContext && recipeContext.roastLevel) || '';
+
+      if (isBeanIng && roastLevel) {
         const lossMap = state.settings?.roastLoss || { light: 15, medium: 20, med_dark: 25 };
-        const lossPct = Number(lossMap[recItem.roastLevel] ?? 20);
+        const lossPct = Number(lossMap[roastLevel] ?? 20);
         const yieldRatio = Math.max(0.4, (100 - lossPct) / 100);
         if (stage === 'post_roast') {
           return baseUnit * defectFactor;
@@ -4557,7 +4567,7 @@
       let ingCost = 0;
       (rec.items || []).forEach(it => {
         const ing = state.data.ingredients.find(i => i.id === it.ingId);
-        if (ing) ingCost += getEffectiveIngredientUnitCost(ing, it) * (Number(it.qty) || 0);
+        if (ing) ingCost += getEffectiveIngredientUnitCost(ing, it, rec) * (Number(it.qty) || 0);
       });
       const totalCost = ingCost + (Number(rec.overhead) || 0);
       const price = Number(rec.price) || 0;
@@ -6397,6 +6407,53 @@
       renderSettings();
       syncCategoryDropdowns();
       renderAll();
+    };
+
+
+    window.syncExistingRecipesRoast = () => {
+      const recs = state.data.recipes || [];
+      if (!recs.length) {
+        alert('目前沒有既有配方可同步。');
+        return;
+      }
+      const lossMap = state.settings?.roastLoss || { light: 15, medium: 20, med_dark: 25 };
+      let updatedRecipes = 0;
+      let updatedItems = 0;
+
+      recs.forEach(r => {
+        const fallbackLevel = r.roastLevel || inferRoastLevelFromText(`${r.name || ''} ${r.sheet || ''}`);
+        r.roastLevel = fallbackLevel;
+        let recChanged = false;
+
+        (r.items || []).forEach(it => {
+          const ing = (state.data.ingredients || []).find(i => i.id === it.ingId);
+          const isBean = ing && ((ing.category || '').includes('豆') || (ing.name || '').includes('豆'));
+          if (!isBean) return;
+          const level = it.roastLevel || fallbackLevel || 'medium';
+          const lossPct = Number(lossMap[level] ?? 20);
+          const yieldRatio = Math.max(0.4, (100 - lossPct) / 100);
+          if (!it.roastLevel) {
+            it.roastLevel = level;
+            recChanged = true;
+          }
+          const qtyNum = Number(it.qty) || 0;
+          if (qtyNum > 0 && (!it.roastedTargetQty || Number(it.roastedTargetQty) <= 0)) {
+            it.roastedTargetQty = +(qtyNum * yieldRatio).toFixed(1);
+            recChanged = true;
+          }
+          updatedItems++;
+        });
+
+        if (recChanged) updatedRecipes++;
+      });
+
+      appendChangeLog('settings', '同步既有配方焙度', 'recipes', `更新 ${updatedRecipes} 筆配方（${updatedItems} 筆豆料）`, [
+        `焙度失重基準：淺${lossMap.light}% / 中${lossMap.medium}% / 中深${lossMap.med_dark}%`,
+        '不覆蓋既有歷史快照'
+      ]);
+      saveCloud();
+      renderAll();
+      alert(`已完成既有配方焙度同步：更新 ${updatedRecipes} 筆配方、檢視 ${updatedItems} 筆豆料明細（既有歷史快照保留不變）。`);
     };
 
     window.saveRoastLossSettings = () => {

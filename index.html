@@ -4384,7 +4384,7 @@
       setSyncStatus('同步中...', 'amber');
       try {
         const dbRef = ref(db, getRtdbPath());
-        await set(dbRef, { ...state.data, updatedAt: new Date().toISOString() });
+        await set(dbRef, { ...state.data, settings: state.settings, updatedAt: new Date().toISOString() });
         setSyncStatus('已連線 RTDB (wantitproduct)', 'green');
       } catch (err) {
         console.error(err);
@@ -4409,6 +4409,16 @@
               changeLogs: Array.isArray(d.changeLogs) ? d.changeLogs : [],
               recipeHistory: (d.recipeHistory && typeof d.recipeHistory === 'object') ? d.recipeHistory : {}
             };
+            if (d.settings && typeof d.settings === 'object') {
+              state.settings = {
+                recipeCategories: Array.isArray(d.settings.recipeCategories) && d.settings.recipeCategories.length ? d.settings.recipeCategories : state.settings.recipeCategories,
+                ingredientCategories: Array.isArray(d.settings.ingredientCategories) && d.settings.ingredientCategories.length ? d.settings.ingredientCategories : state.settings.ingredientCategories,
+                roastLoss: { ...state.settings.roastLoss, ...(d.settings.roastLoss || {}) }
+              };
+              ROAST_LOSS_MAP.light.loss = Number(state.settings.roastLoss.light ?? 15);
+              ROAST_LOSS_MAP.medium.loss = Number(state.settings.roastLoss.medium ?? 20);
+              ROAST_LOSS_MAP.med_dark.loss = Number(state.settings.roastLoss.med_dark ?? 25);
+            }
             saveLocal();
           }
         } else {
@@ -6384,7 +6394,20 @@
     };
 
     function renderSettings() {
-      const rl = state.settings?.roastLoss || { light: 15, medium: 20, med_dark: 25 };
+      if (!state.settings || typeof state.settings !== 'object') {
+        state.settings = {
+          recipeCategories: ['咖啡豆', '濾掛咖啡', '現煮飲品', '陶甕腰果', '禮盒組合', '套餐', '其他'],
+          ingredientCategories: ['咖啡豆', '乳品/食材', '包材/耗材', '其他'],
+          roastLoss: { light: 15, medium: 20, med_dark: 25 }
+        };
+      }
+      if (!Array.isArray(state.settings.recipeCategories) || !state.settings.recipeCategories.length) {
+        state.settings.recipeCategories = ['咖啡豆', '濾掛咖啡', '現煮飲品', '陶甕腰果', '禮盒組合', '套餐', '其他'];
+      }
+      if (!Array.isArray(state.settings.ingredientCategories) || !state.settings.ingredientCategories.length) {
+        state.settings.ingredientCategories = ['咖啡豆', '乳品/食材', '包材/耗材', '其他'];
+      }
+      const rl = state.settings.roastLoss || { light: 15, medium: 20, med_dark: 25 };
       const lEl = document.getElementById('cfgRoastLight');
       const mEl = document.getElementById('cfgRoastMedium');
       const dEl = document.getElementById('cfgRoastMedDark');
@@ -6419,6 +6442,8 @@
       if (!document.getElementById('recipeItemsContainer').children.length) addRecipeItemRow();
       if (!document.getElementById('bundleItemsContainer').children.length) addBundleItemRow();
       syncIngredientCategorySelect();
+      syncCategoryDropdowns();
+      renderSettings();
     }
 
     renderAll();
